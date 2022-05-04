@@ -8,12 +8,60 @@ However, I'll also be providing the full benchmark run results below though, tho
 * Mono Unity 2022.1.0a12
 
 # Explanation 
-TODO:
-Explain some of the column names and what's probably the most important stuff at a glance for less technical people.
+Before getting to the actual benchmarks and results, it's probably a good idea to have a little bit of understanding on how to interprete the results. So hereby a small legend on what each and every column means.
+
+```
+  Mean      : Arithmetic mean of all measurements
+  Error     : Half of 99.9% confidence interval
+  StdDev    : Standard deviation of all measurements
+  StdErr    : Standard error of all measurements
+  Min       : Minimum
+  Q1        : Quartile 1 (25th percentile)
+  Median    : Value separating the higher half of all measurements (50th percentile)
+  Q3        : Quartile 3 (75th percentile)
+  Max       : Maximum
+  Op/s      : Operation per second
+  Ratio     : Mean of the ratio distribution ([Current]/[Baseline])
+  RatioSD   : Standard deviation of the ratio distribution ([Current]/[Baseline])
+  Gen 0     : GC Generation 0 collects per 1000 operations
+  Gen 1     : GC Generation 1 collects per 1000 operations
+  Allocated : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  1 ns      : 1 Nanosecond (0.000000001 sec)
+```
+
+This is, however, a lot of information and might be a bit overwhelming, so in short, you mainly want to focus on the following columns.
+- `Method`: This is a pretty important column as it shows the actual name of the implementation to which the results next to it belong.
+- `mean` and `error`: The mean column indicates how much (or little) time was spend executing the implementation a single time on average, while the error column indicates the margin of error. You would want these numbers to be as **LOW** as possible.
+- `Op/s`: This column indicates how many times said implementation could be executed in the timespan of a second. You want to these numbers to be as **HIGH** as possible.
+  
+Those should give you a pretty good idea on how to interprete the results, applicable to Beat Saber at least.
+
+However, the raw resultsets below contain a few more columns that might be of interest.
+- `Runtime`: This one indicates the runtime and version in which the implementations were being ran.
+- `Gen 0`, `Gen 1`, Allocated: Those columns indicate how much garbage is being generated during the runs of the methods. You want those to be as **LOW** as possible, as a garbage collection trigger is often the cause of a lagspike.
 
 # Mono Unity 2019.4.28f1 (Beat Saber)
 
+
+
 ## Emoji parsing
+
+This benchmark consists of 3 possible implementations that could be used to parse emojis.
+1. FrwTwemojiBaselineBenchmark (This implementation is the original one from ChatCore, based on the [FrwTwemoji repository](https://github.com/FrenchW/FrwTwemoji)
+2. FrwTwemojiAdjustedBenchmark (This method is, as the name implies an adjusted version of the baseline method)
+3. CatCoreTwemojiReimplementationBenchmark (This is the method that's currently in use in CatCore, and is based on an entirely different approach)
+
+Furthermore, those 3 implementations got performance tested against 3 different input values to ensure that their performance wasn't solely based on a single (possibly flawed) approach.
+
+1. I 🧡 Twemoji! 🥳
+2. I've eaten Chinese food 😱😍🍱🍣🍥🍙🍘🍚🍜🍱🍣🍥🍙🍘🍚🍜
+3. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.
+
+The benchmark results are reproducible by executing the following benchmark: [EmojiParserBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/EmojiParser/EmojiParserBenchmark.cs)
+ 
+
+***
+
 
 BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
 AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
@@ -38,6 +86,8 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 # Full resultset
 
 ## Emoji parsing
+
+Clarification on this can be found [here.](#emoji-parsing)
 
 BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
 AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
