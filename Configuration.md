@@ -1,7 +1,7 @@
 Great, you've successfully installed CatCore using the instructions found [here](https://github.com/ErisApps/CatCore#installation), but now you're wondering what each and every setting in the webportal actually means? Wonder no more, this page will try to explain what each option does and how to actually configure everything.
 
 ## Initial setup
-So, you ended up on the webportal page for the very first time and are greeted with a page like the one below.  
+So, you ended up on the webportal page because it automagically opened (or you nagivated to http://localhost:8338/) for the very first time and are greeted with a page like the one below.  
 
 ![CatCore webportal - Not authorized](https://user-images.githubusercontent.com/25928757/166811949-0bf9a3d4-f0aa-4249-951a-ff5e6b4c37fb.png)
 
