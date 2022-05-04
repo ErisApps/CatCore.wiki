@@ -15,7 +15,7 @@ Having pressed that button, you'll now be shown a Twitch-owned page that will sh
 
 Now that we're authorized, we can now already see that our own channel got automatically added to the list of channels. If that's all you wanted, which will most likely be the case, then we're done here. However, there's still some more things that you can configure _if you want_.
 
-## Adding additional channels
+## Adding more channels
 CatCore allows you to add 7 additional channels, other than your own. This allows you to listen in to their chat for example, however... it is sadly not without restrictions, as is indicated in the block below.
 
 > ⚠️ **Important info/Limitation**  
@@ -43,6 +43,27 @@ For example, if I want to add GianniKoch's channel, but wasn't sure about their 
 
 To comfirm our addition of their channel, we **press the save button once again** and we're done here.
 
+## Additional configuration options
 
+The CatCore webportal allows you to configure some more options by toggling some switches. Some options are limited to a specific streaming platform while some others are applicable across all streaming platforms (once CatCore supports more platforms) or are targetted to the internals of CatCore. Below a list of options, with an explanation of what each of them actually encompasses.
 
+### Twitch-specific options
+* **Parse BTTV Emotes**  
+Enabling this option, will make CatCore parse 3rd-party BTTV (Better Twitch TV) emotes in chat messages. This includes both the global emotes as well as channel-specific emotes
+* **Parse FFZ Emotes**  
+Enabling this option, will make CatCore parse 3rd-party FFZ (FrankerFaceZ) emotes in chat messages. This includes both the global emotes as well as channel-specific emotes
+* **Parse Twitch Emotes**  
+Enabling this option, will make CatCore parse the built-in Twitch emotes in chat messages.
+* **Parse Cheermotes**  
+Enabling this option, will make CatCore parse emotes that twitch shows when someone cheers.
 
+### Global options
+* **Parse Emotes**  
+Enabling this option, will make CatCore parse Unicode emotes. (You know... those generic smiley faces 😸, as well as flags)  
+CatCore currently supports all 3624 Unicode 14 emotes.
+* **Launch Web Portal on startup**
+Enabling this option will make CatCore launch the website on which you can configure all these options upon initial activation.
+
+> ⚠️ **Warning**  
+> **Launch internal API on startup**  
+> You generally want to keep this option enabled, disabling this option will prevent you from accessing the webportal by simply navigating to it using your browser, and will instead require you the launch it programmatically.
