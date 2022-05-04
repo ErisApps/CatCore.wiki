@@ -15,6 +15,34 @@ Having pressed that button, you'll now be shown a Twitch-owned page that will sh
 
 Now that we're authorized, we can now already see that our own channel got automatically added to the list of channels. If that's all you wanted, which will most likely be the case, then we're done here. However, there's still some more things that you can do configure if you want.
 
+## Adding additional channels
+CatCore allows you to add 7 additional channels, other than your own. This allows you to listen in to their chat for example, however... it is sadly not without restrictions, as is indicated in the block below.
+
+> ⚠️ **Important info/Limitation**  
+> Due to restrictions from the Twitch side of things (which I don't always agree with for the record), not all features will be available for those additional channels regardless of whether you've moderator permissions on them or not. This is mainly the case for Helix API calls and some of the PubSub events (Eg: Channel Point redemptions)
+
+Anyways... with that warning out-of-the-way. Let's get to actually starting another channel using an actual example.  
+Let's say we want to add the Twitch channel of Pink (their full Twitch handle is "moddingpink").
+The recommended way is to type in the full handle in the searchbar, if there still happens to be more than one result, then the full match will be the very first one.
+
+![CatCore webportal - Adding additional channels - Full match](https://user-images.githubusercontent.com/25928757/166817954-a720326d-c43e-426b-8cd3-52f8bd473304.png)
+
+To actually add the channel you want, just click on the right one from the list. If you did well, the page should look like this now.  
+
+![CatCore webportal - Added additional channels](https://user-images.githubusercontent.com/25928757/166818740-8689208e-0550-46cf-9c1f-b81345c05d4f.png)
+
+> ℹ️ Hint  
+> If you accidentally added a wrong channel, you can easily remove a channel again by clicking the bin icon to the right of the channel.
+
+Every time you add or remove an additional channel, you'll have to confirm your changes. This can be done by **hitting the save button** at the bottom of the page.
+
+A less than ideal way, but still feasible way of adding channels is by writing down a part of their channel name.  
+For example, if I want to add GianniKoch's channel, but wasn't sure about their full handle, then I could try typing "giannik" in the searchbar and it will give a list of results. In this case, the channel we wanted to add was the third one, so we can click on that one.
+
+![CatCore webportal - Adding additional channels - Partial match](https://user-images.githubusercontent.com/25928757/166819557-5c3383d1-da46-4b38-a63c-cb3685a24c40.png)
+
+To comfirm our addition of their channel, we **press the save button once again** and we're done here.
+
 
 
 
