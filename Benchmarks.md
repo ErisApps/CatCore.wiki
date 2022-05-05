@@ -38,18 +38,21 @@ Those should give you a pretty good idea on how to interprete the results, appli
 
 However, the raw resultsets below contain a few more columns that might be of interest.
 - `Runtime`: This one indicates the runtime and version in which the implementations were being ran.
-- `Gen 0`, `Gen 1`, Allocated: Those columns indicate how much garbage is being generated during the runs of the methods. You want those to be as **LOW** as possible, as a garbage collection trigger is often the cause of a lagspike.
+- `Gen 0`, `Gen 1`, `Allocated`: Those columns indicate how much garbage is being generated during the runs of the methods. You want those to be as **LOW** as possible, as a garbage collection trigger is often the cause of a lagspike.
 
 # Mono Unity 2019.4.28f1 (Beat Saber)
 
-
-
 ## Emoji parsing
 
+This benchmark is related to the code that does the detection of Unicode emojis in chat messages. For example, in the chat message "I :heart: playing games!", it will detect the heart emoji as well as on which position it occurred in the chat message. This will allow programs/mods to properly visualize the actual emoji instead of just showing the text representation.
+
 This benchmark consists of 3 possible implementations that could be used to parse emojis.
-1. FrwTwemojiBaselineBenchmark (This implementation is the original one from ChatCore, based on the [FrwTwemoji repository](https://github.com/FrenchW/FrwTwemoji)
-2. FrwTwemojiAdjustedBenchmark (This method is, as the name implies an adjusted version of the baseline method)
-3. CatCoreTwemojiReimplementationBenchmark (This is the method that's currently in use in CatCore, and is based on an entirely different approach)
+1. **FrwTwemojiBaselineBenchmark**  
+This implementation is the original one from ChatCore, based on the [FrwTwemoji repository](https://github.com/FrenchW/FrwTwemoji)
+2. **FrwTwemojiAdjustedBenchmark**  
+This implementation is, as the name implies an adjusted version of the baseline one above. The main difference is that it tries to  
+3. **CatCoreTwemojiReimplementationBenchmark**  
+This is the method that's currently in use in CatCore, and is based on an entirely different approach. More details about the actual implementation can be found in the [CatCore.Emoji GitHub repository](https://github.com/ErisApps/CatCore.Emoji).
 
 Furthermore, those 3 implementations got performance tested against 3 different input values to ensure that their performance wasn't solely based on a single (possibly flawed) approach.
 
