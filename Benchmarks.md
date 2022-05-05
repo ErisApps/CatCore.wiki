@@ -42,11 +42,20 @@ However, the raw resultsets below contain a few more columns that might be of in
 
 # Mono Unity 2019.4.28f1 (Beat Saber)
 
-The main part of the optimizations were focused on the chat handling part of CatCore. Given that the old implementation was relying on a bunch of Regular Expressions (also known as "Regex"), which is... incredibly slow in Mono Unity, as well not exactly fool-proof.  as well 
+The main part of the optimizations were focused on the chat handling part of CatCore. Given that the old implementation was relying on a bunch of Regular Expressions (also known as "Regex"), which are... incredibly slow, especially in Mono Unity, as well not exactly fool-proof I decided to replace all of them with tailor-made logic.
+
+The first 3 sets of benchmarks will be regarding the actual deconstruction of an incoming chat message, while the fourth impacts the performance of detecting emotes in a chat message.
+
+## High-level IRC (chat) message deconstruction
+
+Okay so, "High-level IRC (chat) message deconstruction"... it's a mouthful, but you might be wondering what it exactly encompasses? Well, glad you asked. Every incoming IRC (chat) message consists of up-to 5 different main parts.
+
+(this part is a work-in-progress so sorry for the cliffhanger 😅)
+
 
 ## Emoji parsing
 
-This benchmark is related to the code that does the detection of Unicode emojis in chat messages. For example, in the chat message "I :heart: playing games!", it will detect the heart emoji as well as on which position it occurred in the chat message. This will allow programs/mods to properly visualize the actual emoji instead of just showing the text representation. 
+This benchmark is related to the code that does the detection of Unicode emojis in chat messages. For example, in the chat message "I ❤️ playing games!", it will detect the heart emoji as well, as on which position it occurred in the chat message. This will allow programs/mods to properly visualize the actual emoji instead of just showing the text representation. 
 
 > ℹ️ **Additional information**  
 > It's also important to note that performance wasn't the only thing that was heavily improved in this area. The other key points that were also addressed, is it's maintainability (updating for newer unicode emoji versions is as simple as updating a reference file now), as well as its correctness in detecting emotes, as can be seen on the screenshot below. (It's also good to know that the the new implementation was updated in the meantime to support Unicode 14.0 emojis, while the old implementation is still lagging behind, tests below were tested against the Unicode 13.1 Emoji references)  
