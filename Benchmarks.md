@@ -81,11 +81,11 @@ The results table will also show the total length of each message between square
 9. @badge-info=subscriber/1;badges=broadcaster/1,subscriber/0;client-nonce=1ef9899702c12a2081fa33899d7e8465;color=#FF69B4;display-name=RealEris;emotes=;flags=;id=b4595e1c-dd1b-4e45-b7df-a3403c945ad6;mod=0;room-id=405499635;subscriber=1;tmi-sent-ts=1614390981294;turbo=0;user-id=405499635;user-type= :realeris!realeris@realeris.tmi.twitch.tv PRIVMSG #realeris :Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop p
 
 The results below basically show that there's already a massive performance improvement for the short and technical messages. (cases 1 - 5)  
-However, for the actual chat messages (cases 6 - 9), we can note down an even bigger performance improvement.  
+However, for the actual chat messages (cases 6 - 9), which in normal circumstances make up the majority of the messages, we can note down an even bigger performance improvement.  
 
 
 ### TL;DR  
-Depending on the raw message length, we're seeing an improvement ranging from **7x, up to ~16.6x**.  
+Depending on the raw message length, we're seeing **an improvement starting at 7x, but mostly ranging ranging from ~11.1x, up to ~16.6x**.  
 
 The benchmark results are reproducible by executing the following benchmark: [TwitchIrcMessageHighLevelDeconstructionBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/TwitchIRCMessageDeconstruction/TwitchIrcMessageHighLevelDeconstructionBenchmark.cs)  
   
@@ -202,8 +202,8 @@ This benchmark utilizes the same parameters as the ones used in the [High-level 
 
 
 ### TL;DR  
-For the short and more technical messages (cases 1 - 5), we can on average note down **an improvement of 7.5x~8.5x**.  
-For actual chat messages (cases 6-9), we do actually see even more incredibly impressive improvements.  
+For the short and more technical messages (cases 1 - 5), we can see an, on average, **improvement of 7.5x~8.5x**.  
+For actual chat messages (cases 6-9), we do actually see even more impressive improvements.  
 - **A ~45x improvement** for a message as simple as "hey"  
 - **An improvement of almost ~3500x** for a max length (500 characters) chat message.  
 
