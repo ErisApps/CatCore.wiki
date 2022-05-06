@@ -307,12 +307,12 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 
 As mentioned earlier, this section contains the full resultset, measuring the performance of the benchmark cases above, but across several runtimes. This because some runtime implementations have different performance characteristics.
 
-<details>
-<summary>Click to expand!</summary>
-
 ## High-level IRC (chat) message deconstruction
 
 Clarification on this can be found [here.](#high-level-irc-chat-message-deconstruction)
+
+<details>
+<summary>Click to expand!</summary>
 
 BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
 AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
@@ -488,12 +488,16 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 |                         |            |                        |                      |              |            |            |           |              |              |              |              |              |              |       |          |        |        |           |
 | SpanDissectionBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 |  @bad(...)op p [857] |    472.40 ns |   1.073 ns |   0.952 ns |  0.254 ns |    470.50 ns |    471.91 ns |    472.24 ns |    472.77 ns |    474.49 ns |  2,116,869.9 |  0.03 |       No | 0.4683 |      - |         - |
 |          RegexBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 |  @bad(...)op p [857] | 16,488.77 ns |  25.187 ns |  22.328 ns |  5.967 ns | 16,458.59 ns | 16,469.74 ns | 16,486.16 ns | 16,506.86 ns | 16,525.58 ns |     60,647.3 |  1.00 |      Yes | 0.6714 |      - |         - |
+</details>
 
   
 ## IRC (chat) message tags deconstruction
 
 Partial clarification on this can be found [here.](#irc-chat-message-tags-deconstruction)  
 However, this resultset also contains a whole of implementations that aren't covered in there and thus I also recommend taking a look at the actual benchmark class. This one is also linked in the clarification above.
+
+<details>
+<summary>Click to expand!</summary>
 
 BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
 AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
@@ -669,11 +673,15 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 |              LinqSplitBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 | badg(...)ype= [294] |  4,728.9 ns |  21.07 ns |  18.67 ns |  4.99 ns |  4,696.3 ns |  4,715.6 ns |  4,735.4 ns |  4,739.2 ns |  4,761.5 ns |   211,465.5 |  0.13 |       No | 0.7935 |      - |         - |
 |        RegexDissectionBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 | badg(...)ype= [294] | 29,523.1 ns | 123.56 ns | 109.53 ns | 29.27 ns | 29,405.1 ns | 29,438.3 ns | 29,475.3 ns | 29,584.8 ns | 29,722.7 ns |    33,871.8 |  0.83 |       No | 1.7700 |      - |         - |
 |       ChatCoreBaselineBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 | badg(...)ype= [294] | 35,616.8 ns |  76.13 ns |  67.48 ns | 18.04 ns | 35,539.0 ns | 35,561.7 ns | 35,604.0 ns | 35,645.4 ns | 35,764.0 ns |    28,076.6 |  1.00 |      Yes | 1.4038 |      - |         - |
+</details>
 
 
 ## IRC (chat) message compound deconstruction  
 
 Clarification on this can be found [here.](#irc-chat-message-compound-deconstruction)
+
+<details>
+<summary>Click to expand!</summary>
 
 BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
 AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
@@ -849,11 +857,15 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 |                         |            |                        |                      |                  |               |               |               |                  |                  |                  |                  |                  |               |       |          |        |        |           |
 | SpanDissectionBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 |  @bad(...)op p [857] |      2,806.84 ns |      9.504 ns |      8.891 ns |      2.296 ns |      2,795.76 ns |      2,800.26 ns |      2,804.89 ns |      2,812.07 ns |      2,825.11 ns |    356,272.26 | 0.000 |       No | 0.6790 |      - |         - |
 |          RegexBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 |  @bad(...)op p [857] | 14,229,199.55 ns | 54,962.568 ns | 48,722.885 ns | 13,021.739 ns | 14,163,942.19 ns | 14,198,128.52 ns | 14,223,374.22 ns | 14,238,542.19 ns | 14,331,076.56 ns |         70.28 | 1.000 |      Yes |      - |      - |         - |
+</details>
 
 
 ## Emoji parsing
 
 Clarification on this can be found [here.](#emoji-parsing)  
+
+<details>
+<summary>Click to expand!</summary>
 
 BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
 AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
