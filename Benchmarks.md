@@ -49,7 +49,8 @@ The first 3 sets of benchmarks will be regarding the actual deconstruction of an
 ## High-level IRC (chat) message deconstruction
 
 Okay so, "High-level IRC (chat) message deconstruction"... it's a mouthful, but you might be wondering what it exactly encompasses? Well, glad you asked. Every incoming IRC (chat) message consists of up-to 5 different, but mostly optional main parts:  
-1. Tags
+
+1. Tags (basically metadata about the message)
 2. Prefix
 3. CommandType
 4. ChannelName
