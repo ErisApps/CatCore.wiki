@@ -104,6 +104,11 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 
 # Full resultset
 
+As mentioned earlier, this section contains the full resultset, measuring the performance of the benchmark cases above, but across several runtimes. This because some runtime implementations have different performance characteristics.
+
+<details>
+<summary>Click to expand!</summary>
+  
 ## Emoji parsing
 
 Clarification on this can be found [here.](#emoji-parsing)
@@ -192,3 +197,4 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 | CatCoreTwemojiReimplementationBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 | Lore(...)sum. [574] |  9,399.0 ns |  26.19 ns |  21.87 ns |  6.07 ns |  9,369.0 ns |  9,382.5 ns |  9,399.3 ns |  9,405.3 ns |  9,442.0 ns |   106,393.9 |  0.20 |       No |      - |      - |         - |
 |             FrwTwemojiAdjustedBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 | Lore(...)sum. [574] | 46,148.2 ns | 113.44 ns | 100.56 ns | 26.88 ns | 46,033.1 ns | 46,081.9 ns | 46,118.0 ns | 46,201.9 ns | 46,345.5 ns |    21,669.3 |  1.00 |       No |      - |      - |         - |
 |             FrwTwemojiBaselineBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 | Lore(...)sum. [574] | 46,209.8 ns | 181.44 ns | 169.72 ns | 43.82 ns | 45,954.2 ns | 46,082.9 ns | 46,175.9 ns | 46,356.5 ns | 46,542.4 ns |    21,640.5 |  1.00 |      Yes |      - |      - |         - |
+</details>
