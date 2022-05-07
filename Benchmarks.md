@@ -1,4 +1,4 @@
-This page will show the results of benchmarks that were written to test the performance of CatCore, and serves as a comparison with the old ChatCore implementation as well. The initial resultsets will be a subset of the ones that apply to Beat Saber (scoped to the specific version of the Unity Mono runtime).  
+This page will show the results of benchmarks that were written to test the performance of CatCore, and serves as a comparison with the old ChatCore implementation as well. The initial resultsets will be a subset of the ones that apply to Beat Saber (scoped to the specific version of the Unity Mono runtime).
 However, I'll also be providing the full benchmark run results below though, those results consists of runs against the runtimes listed below:
 * .NET 5
 * .NET 6
@@ -7,8 +7,8 @@ However, I'll also be providing the full benchmark run results below though, tho
 * Mono Unity 2021.2.0b4
 * Mono Unity 2022.1.0a12
 
-# Explanation 
-Before getting to the actual benchmarks and results, it's probably a good idea to have a little bit of understanding on how to interprete the results. So hereby a small legend on what each and every column means.
+# Explanation
+Before getting to the actual benchmarks and results, it's probably a good idea to have a bit of understanding on how to interpret the results. So hereby a small legend on what each and every column means.
 
 ```
   Mean      : Arithmetic mean of all measurements
@@ -33,11 +33,11 @@ This is, however, a lot of information and might be a bit overwhelming, so in sh
 - `Method`: This is a pretty important column as it shows the actual name of the implementation to which the results next to it belong.
 - `mean` and `error`: The mean column indicates how much (or little) time was spend executing the implementation a single time on average, while the error column indicates the margin of error. You would want these numbers to be as **LOW** as possible.
 - `Op/s`: This column indicates how many times said implementation could be executed in the timespan of a second. You want to these numbers to be as **HIGH** as possible.
-  
-Those should give you a pretty good idea on how to interprete the results, applicable to Beat Saber at least.
+
+Those should give you a pretty good idea on how to interpret the results, applicable to Beat Saber at least.
 
 However, the raw resultsets below contain a few more columns that might be of interest.
-- `Runtime`: This one indicates the runtime and version in which the implementations were being ran.
+- `Runtime`: This one indicates the runtime and version in which the implementations were being run.
 - `Gen 0`, `Gen 1`, `Allocated`: Those columns indicate how much garbage is being generated during the runs of the methods. You want those to be as **LOW** as possible, as a garbage collection trigger is often the cause of a lagspike.
 
 # Mono Unity 2019.4.28f1 (Beat Saber)
@@ -48,7 +48,7 @@ The first 3 sets of benchmarks will be regarding the actual deconstruction of an
 
 ## High-level IRC (chat) message deconstruction
 
-Okay so, "High-level IRC (chat) message deconstruction"... it's a mouthful, but you might be wondering what it exactly encompasses? Well, glad you asked. Every incoming IRC (chat) message consists of up-to 5 different, but mostly optional main parts:  
+Okay so, "High-level IRC (chat) message deconstruction"... it's a mouthful, but you might be wondering what it exactly encompasses? Well, glad you asked. Every incoming IRC (chat) message consists of up-to 5 different, but mostly optional main parts:
 
 1. Tags (basically metadata about the message)
 2. Prefix
@@ -56,19 +56,19 @@ Okay so, "High-level IRC (chat) message deconstruction"... it's a mouthful, but 
 4. ChannelName
 5. Message
 
-It's important to note that of those 5 parts, `CommandType` is the only one which is required to be present. All the other parts can be ommitted depending on the `CommandType` itself.
+It's important to note that of those 5 parts, `CommandType` is the only one which is required to be present. All the other parts can be omitted depending on the `CommandType` itself.
 
-Thus... with that small explanation out of the way, it's time to actually explain the goal of the this benchmark, namely optimizing the splitting of an entire message in those 5 different parts.
+Thus... with that small explanation out of the way, it's time to actually explain the goal of this benchmark, namely optimizing the splitting of an entire message in those 5 different parts.
 
 Our benchmark itself consists of 2 methods that can both handle this for us:
-1. **RegexBenchmark**  
-This is the old ChatCore implementation that relies on Regular Expressions (also known as "Regex" from here on out), however... it's known to be hard to write, and it's highly likely that one ends up writing an imperformant Regex as well. That's why I wrote 2.
-2. **SpanDissectionBenchmark**  
-This is the new CatCore implementation. This is basically a tailor-made parser for those messages that also leverages some newer runtime features to reduce memory allocations. As a result of that, it also tries reduce the amount of "Stop the world" garbage collection cycles (by players also known as a "lagspikes").  
+1. **RegexBenchmark**
+   This is the old ChatCore implementation that relies on Regular Expressions (also known as "Regex" from here on out), however... it's known to be hard to write, and it's highly likely that one ends up writing an imperformant Regex as well. That's why I wrote 2.
+2. **SpanDissectionBenchmark**
+   This is the new CatCore implementation. This is basically a tailor-made parser for those messages that also leverages some newer runtime features to reduce memory allocations. As a result of that, it also tries reduce the amount of "Stop the world" garbage collection cycles (by players also known as a "lagspikes").
 
-This benchmark was also parameterized to test the old and new implementations against several different messages.  
-Those messages are actual real-world data, this means that they're messages that actually were send at some point in time.  
-The results table will also show the total length of each message between square brackets in the `IrcMessage` column.  
+This benchmark was also parameterized to test the old and new implementations against several different messages.
+Those messages are actual real-world data, this means that they're messages that actually were sent at some point in time.
+The results table will also show the total length of each message between square brackets in the `IrcMessage` column.
 
 1. :tmi.twitch.tv 376 realeris :>
 2. :realeris!realeris@realeris.tmi.twitch.tv JOIN #realeris
@@ -80,23 +80,23 @@ The results table will also show the total length of each message between square
 8. @badge-info=;badges=;color=;display-name=bonkeybob;emotes=;flags=;id=108b80a1-7829-4879-86cc-953c3a6b122b;mod=0;room-id=62975335;subscriber=0;tmi-sent-ts=1617644112658;turbo=0;user-id=549616012;user-type= :bonkeybob!bonkeybob@bonkeybob.tmi.twitch.tv PRIVMSG #lnterz :The phrase âitâs just a gameâ is such a weak mindset. You are ok with what happened, losing, imperfection of a craft. When you stop getting angry after losing, youâve lost twice.   Thereâs always something to learn, and always room for improvement, never settle.
 9. @badge-info=subscriber/1;badges=broadcaster/1,subscriber/0;client-nonce=1ef9899702c12a2081fa33899d7e8465;color=#FF69B4;display-name=RealEris;emotes=;flags=;id=b4595e1c-dd1b-4e45-b7df-a3403c945ad6;mod=0;room-id=405499635;subscriber=1;tmi-sent-ts=1614390981294;turbo=0;user-id=405499635;user-type= :realeris!realeris@realeris.tmi.twitch.tv PRIVMSG #realeris :Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop p
 
-The results below basically show that there's already a massive performance improvement for the short and technical messages. (cases 1 - 5)  
-However, for the actual chat messages (cases 6 - 9), which in normal circumstances make up the majority of the messages, we can note down an even bigger performance improvement.  
+The results below basically show that there's already a massive performance improvement for the short and technical messages. (cases 1 - 5)
+However, for the actual chat messages (cases 6 - 9), which in normal circumstances make up the majority of the messages, we can note down an even bigger performance improvement.
 
 
-### TL;DR  
-Depending on the raw message length, we're seeing **an improvement starting at 7x, but mostly ranging ranging from ~11.1x, up to ~16.6x**.  
+### TL;DR
+Depending on the raw message length, we're seeing **an improvement starting at 7x, but mostly ranging from ~11.1x, up to ~16.6x**.
 
-The benchmark results are reproducible by executing the following benchmark: [TwitchIrcMessageHighLevelDeconstructionBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/TwitchIRCMessageDeconstruction/TwitchIrcMessageHighLevelDeconstructionBenchmark.cs)  
-  
+The benchmark results are reproducible by executing the following benchmark: [TwitchIrcMessageHighLevelDeconstructionBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/TwitchIRCMessageDeconstruction/TwitchIrcMessageHighLevelDeconstructionBenchmark.cs)
+
 
 ***
 
 
-BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
-AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
-- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86 
+BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
+- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86
 
 
 |                  Method |        Job |                Runtime |           IrcMessage |         Mean |      Error |     StdDev |    StdErr |          Min |           Q1 |       Median |           Q3 |          Max |         Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
@@ -132,42 +132,42 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 
 ## IRC (chat) message tags deconstruction
 
-The second part of in optimizing the message deconstruction is in actually improving the performance of the tags deconstruction.  
-However, I can fully imagine that I'm once again speaking an unfamiliar language or mentioning unfamiliar things.  
-As mentioned earlier, the tags of a message are in short basically some metadata of the message. Depending on the message, it will contain:  
+The second part of in optimizing the message deconstruction is in actually improving the performance of the tags deconstruction.
+However, I can fully imagine that I'm once again speaking an unfamiliar language or mentioning unfamiliar things.
+As mentioned earlier, the tags of a message are in short basically some metadata of the message. Depending on the message, it will contain:
 - The id is of the message
 - Information about the person who sent the message (eg: their actual chosen display name, their preferred chat color, badges, ...)
 - ...
 
-However, even this is received in 1 long piece of text, and to make it easier for other dependent mods/programs to actually work with this data. CatCore will actually pre-parse the tags as well. However, there are many approaches to do this, with one being faster or slower than the other so I ended up coming up with a wide variety of implementations. However, for the sake of simplicity, I'll only be comparing the old ChatCore one and the new CatCore one.
+However, even this is received in 1 long piece of text, and to make it easier for other dependent mods/programs to actually work with this data. CatCore will actually pre-parse the tags as well. However, there are many approaches to do this, with one being faster or slower than the other, so I ended up coming up with a wide variety of implementations. However, for the sake of simplicity, I'll only be comparing the old ChatCore one and the new CatCore one.
 
 Without further ado, the explanation of the actual benchmark cases:
 
-1. **ChatCoreBaselineBenchmark**  
-As the name implies, this is basically the implementation that was used by ChatCore and does once again rely on a Regex to do the parsing of all the tags, and is thus pretty slow.  
+1. **ChatCoreBaselineBenchmark**
+   As the name implies, this is basically the implementation that was used by ChatCore and does once again rely on a Regex to do the parsing of all the tags, and is thus pretty slow.
 2. **SpanDissectionBenchmarkV3**
-This was actually already the third iteration of one of the ways I came up with and works in a different way as it ditches the Regex used in the first case entirely. The 2 versions prior to this one still had some room for performance improvement and reduction of memory pressure (and were both also broken and fixed at some point), but their results will also be included in the full resultset below.
+   This was actually already the third iteration of one of the ways I came up with and works in a different way as it ditches the Regex used in the first case entirely. The 2 versions prior to this one still had some room for performance improvement and reduction of memory pressure (and were both also broken and fixed at some point), but their results will also be included in the full resultset below.
 
 This benchmark is also parameterized to make sure it performs well, regardless of the workload.
-Below the possible parameters.  
+Below the possible parameters.
 
 1. badge-info=;badges=;color=;display-name=bonkeybob;emotes=;flags=;id=108b80a1-7829-4879-86cc-953c3a6b122b;mod=0;room-id=62975335;subscriber=0;tmi-sent-ts=1617644112658;turbo=0;user-id=549616012;user-type=
 2. badge-info=subscriber/1;badges=broadcaster/1,subscriber/0;client-nonce=1ef9899702c12a2081fa33899d7e8465;color=#FF69B4;display-name=RealEris;emotes=;flags=;id=b4595e1c-dd1b-4e45-b7df-a3403c945ad6;mod=0;room-id=405499635;subscriber=1;tmi-sent-ts=1614390981294;turbo=0;user-id=405499635;user-type=
 3. badge-info=founder/13;badges=moderator/1,founder/0,bits/1000;client-nonce=05e5fe0b80aadc4c5035303b99d6762a;color=#DAA520;display-name=Scarapter;emotes=;flags=;id=7317d5aa-38ae-4191-88d7-d4d54a3c27bc;mod=1;room-id=62975335;subscriber=0;tmi-sent-ts=1617644034348;turbo=0;user-id=51591450;user-type=mod
 
 ### TL;DR
-Depending on the length and complexity of the raw metadata text, we're seeing an improvement ranging from **7x, up to ~16.6x**.  
+Depending on the length and complexity of the raw metadata text, we're seeing an improvement ranging from **7x, up to ~16.6x**.
 
-The benchmark results are reproducible by executing the following benchmark: [TwitchIrcMessageTagsDeconstructionBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/TwitchIRCMessageDeconstruction/TwitchIrcMessageTagsDeconstructionBenchmark.cs)  
+The benchmark results are reproducible by executing the following benchmark: [TwitchIrcMessageTagsDeconstructionBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/TwitchIRCMessageDeconstruction/TwitchIrcMessageTagsDeconstructionBenchmark.cs)
 
 
 ***
 
 
-BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
-AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
-- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86 
+BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
+- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86
 
 
 |                  Method |        Job |                Runtime |           IrcMessage |         Mean |      Error |     StdDev |    StdErr |          Min |           Q1 |       Median |           Q3 |          Max |         Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
@@ -182,9 +182,9 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 |       ChatCoreBaselineBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 | badg(...)=mod [299] | 22,426.2 ns |  31.40 ns |  27.84 ns |  7.44 ns | 22,372.5 ns | 22,406.9 ns | 22,428.9 ns | 22,446.1 ns | 22,472.9 ns |    44,590.6 |  1.00 |      Yes | 1.4954 |      - |         - |
 
 
-## IRC (chat) message compound deconstruction  
+## IRC (chat) message compound deconstruction
 
-This set of results is in short the combination of the 2 prior mentioned optimizations, working in tandem. The intent of this is to actually give a better idea on just how much of an impact those, on their own already impressive results, actually have when we actually piece them togetherput. Simple maths, would tell us that 1 + 1 = 2, but nothing could be further from the actual truth in this case.  
+This set of results is in short the combination of the 2 prior mentioned optimizations, working in tandem. The intent of this is to actually give a better idea on just how much of an impact those, on their own already impressive results, actually have when we actually piece them togetherput. Simple maths, would tell us that 1 + 1 = 2, but nothing could be further from the actual truth in this case.
 
 By combining these 2 parts, we can either end up improving or worsening the overall performance of each implementation. This is however also highly dependent on several factors, for example, but not limited to:
 - Runtime characteristics
@@ -193,30 +193,30 @@ By combining these 2 parts, we can either end up improving or worsening the over
 - ...
 
 As (somewhat) mentioned before, the compound deconstruction benchmark case consists of 2 different implementations:
-1. **RegexBenchmark**  
-This is the old ChatCore implementation that relies on 2 Regexes to achieve it's goal. The regexes itself are fairly complex, but the overal amount of code is fairly low.
-2. **SpanDissectionBenchmark**  
-This one is the new CatCore implementation. It consists of the 2 tailor-made parser that were tested earlier. It's a whole lot of code that's also complex to a certain degree, but is able to use newer runtime features to achieve better performance.
+1. **RegexBenchmark**
+   This is the old ChatCore implementation that relies on 2 Regexes to achieve its goal. The regexes itself are fairly complex, but the overall amount of code is fairly low.
+2. **SpanDissectionBenchmark**
+   This one is the new CatCore implementation. It consists of the 2 tailor-made parsers that were performance tested earlier. It's a whole lot of code that's also complex to a certain degree, but is able to use newer runtime features to achieve better performance.
 
-This benchmark utilizes the same parameters as the ones used in the [High-level IRC (chat) message deconstruction section](#high-level-irc-chat-message-deconstruction).  
+This benchmark utilizes the same parameters as the ones used in the [High-level IRC (chat) message deconstruction section](#high-level-irc-chat-message-deconstruction).
 
 
-### TL;DR  
-For the short and more technical messages (cases 1 - 5), we can see an, on average, **improvement of 7.5x~8.5x**.  
-For actual chat messages (cases 6-9), we do actually see even more impressive improvements.  
-- **A ~45x improvement** for a message as simple as "hey"  
-- **An improvement of almost ~3500x** for a max length (500 characters) chat message.  
+### TL;DR
+For the short and more technical messages (cases 1 - 5), we can see an, on average, **improvement of 7.5x~8.5x**.
+For actual chat messages (cases 6-9), we do actually see even more impressive improvements.
+- **A ~45x improvement** for a message as simple as "hey"
+- **An improvement of almost ~3500x** for a max length (500 characters) chat message.
 
-The benchmark results are reproducible by executing the following benchmark: [TwitchIrcMessageCompoundDeconstructionBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/TwitchIRCMessageDeconstruction/TwitchIrcMessageCompoundDeconstructionBenchmark.cs)  
+The benchmark results are reproducible by executing the following benchmark: [TwitchIrcMessageCompoundDeconstructionBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/TwitchIRCMessageDeconstruction/TwitchIrcMessageCompoundDeconstructionBenchmark.cs)
 
 
 ***
 
 
-BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
-AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
-- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86 
+BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
+- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86
 
 
 |                  Method |        Job |                Runtime |           IrcMessage |         Mean |      Error |     StdDev |    StdErr |          Min |           Q1 |       Median |           Q3 |          Max |         Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
@@ -246,30 +246,30 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 |          RegexBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 |  @bad(...)tle. [539] |  4,536,654.88 ns |  8,660.274 ns |  6,761.372 ns |  1,951.840 ns |  4,528,067.97 ns |  4,530,916.60 ns |  4,536,573.44 ns |  4,542,208.59 ns |  4,549,146.09 ns |        220.43 | 1.000 |      Yes |      - |      - |         - |
 |                         |            |                        |                      |                  |               |               |               |                  |                  |                  |                  |                  |               |       |          |        |        |           |
 | SpanDissectionBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 |  @bad(...)op p [857] |      3,879.16 ns |     19.729 ns |     16.475 ns |      4.569 ns |      3,859.72 ns |      3,869.30 ns |      3,873.04 ns |      3,883.90 ns |      3,913.57 ns |    257,787.97 | 0.000 |       No | 0.7324 |      - |         - |
-|          RegexBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 |  @bad(...)op p [857] | 13,337,526.15 ns | 21,661.611 ns | 20,262.284 ns |  5,231.699 ns | 13,304,620.31 ns | 13,322,991.41 ns | 13,329,735.94 ns | 13,355,866.41 ns | 13,376,846.88 ns |         74.98 | 1.000 |      Yes |      - |      - |         - | 
+|          RegexBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 |  @bad(...)op p [857] | 13,337,526.15 ns | 21,661.611 ns | 20,262.284 ns |  5,231.699 ns | 13,304,620.31 ns | 13,322,991.41 ns | 13,329,735.94 ns | 13,355,866.41 ns | 13,376,846.88 ns |         74.98 | 1.000 |      Yes |      - |      - |         - |
 
 
 ## Multi IRC (chat) message deconstruction
 
-:warning: This section is still a work-in-progress  
+:warning: This section is still a work-in-progress
 
 
 ## Emoji parsing
 
-This benchmark is related to the code that does the detection of Unicode emojis in chat messages. For example, in the chat message "I ❤️ playing games!", it will detect the heart emoji as well, as on which position it occurred in the chat message. This will allow programs/mods to properly visualize the actual emoji instead of just showing the text representation. 
+This benchmark is related to the code that does the detection of Unicode emojis in chat messages. For example, in the chat message "I ❤️ playing games!", it will detect the heart emoji as well, as on which position it occurred in the chat message. This will allow programs/mods to properly visualize the actual emoji instead of just showing the text representation.
 
-> ℹ️ **Additional information**  
-> It's also important to note that performance wasn't the only thing that was heavily improved in this area. The other key points that were also addressed, is it's maintainability (updating for newer unicode emoji versions is as simple as updating a reference file now), as well as its correctness in detecting emotes, as can be seen on the screenshot below. (It's also good to know that the the new implementation was updated in the meantime to support Unicode 14.0 emojis, while the old implementation is still lagging behind, tests below were tested against the Unicode 13.1 Emoji references)  
+> ℹ️ **Additional information**
+> It's also important to note that performance was not the only thing that was heavily improved in this area. The other key points that were also addressed, is its maintainability (updating for newer unicode emoji versions is as simple as updating a reference file now), as well as its correctness in detecting emotes, as can be seen on the screenshot below. (It's also good to know that the new implementation was updated in the meantime to support Unicode 14.0 emojis, while the old implementation is still lagging behind, tests below were tested against the Unicode 13.1 Emoji references)
 > ![Emoji parser unit test results](https://user-images.githubusercontent.com/25928757/166871840-16bf128f-c8a6-4c98-9f36-f236ccf07c54.png)
 
 
 This benchmark consists of 3 possible implementations that could be used to parse emojis.
-1. **FrwTwemojiBaselineBenchmark**  
-This implementation is the original one from ChatCore, based on the [FrwTwemoji repository](https://github.com/FrenchW/FrwTwemoji)
-2. **FrwTwemojiAdjustedBenchmark**  
-This implementation is, as the name implies an adjusted version of the baseline one above. It's basically the same idea with just a few minor differences. 
-3. **CatCoreTwemojiReimplementationBenchmark**  
-This is the method that's currently in use in CatCore, and is based on an entirely different approach. More details about the actual implementation can be found in the [CatCore.Emoji GitHub repository](https://github.com/ErisApps/CatCore.Emoji).
+1. **FrwTwemojiBaselineBenchmark**
+   This implementation is the original one from ChatCore, based on the [FrwTwemoji repository](https://github.com/FrenchW/FrwTwemoji)
+2. **FrwTwemojiAdjustedBenchmark**
+   This implementation is, as the name implies an adjusted version of the baseline one above. It's basically the same idea with just a few minor differences.
+3. **CatCoreTwemojiReimplementationBenchmark**
+   This is the method that's currently in use in CatCore, and is based on an entirely different approach. More details about the actual implementation can be found in the [CatCore.Emoji GitHub repository](https://github.com/ErisApps/CatCore.Emoji).
 
 Furthermore, those 3 implementations got performance tested against 3 different input values to ensure that their performance wasn't solely based on a single (possibly flawed) approach.
 
@@ -278,15 +278,15 @@ Furthermore, those 3 implementations got performance tested against 3 different 
 3. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.
 
 The benchmark results are reproducible by executing the following benchmark: [EmojiParserBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/EmojiParser/EmojiParserBenchmark.cs)
- 
+
 
 ***
 
 
-BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
-AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
-- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86 
+BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
+- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86
 
 
 |                                  Method |        Job |                Runtime |             Message |        Mean |     Error |    StdDev |   StdErr |         Min |          Q1 |      Median |          Q3 |         Max |        Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
@@ -314,15 +314,15 @@ Clarification on this can be found [here.](#high-level-irc-chat-message-deconstr
 <details>
 <summary>Click to expand!</summary>
 
-BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
-AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
-- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-CIRMVA : .NET 5.0.16 (5.0.1622.16705), X64 RyuJIT  
-- Job-NVAYXH : .NET 6.0.4 (6.0.422.16404), X64 RyuJIT  
-- Job-ZSFKTD : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86  
-- Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86  
-- Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86 
+BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
+- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-CIRMVA : .NET 5.0.16 (5.0.1622.16705), X64 RyuJIT
+- Job-NVAYXH : .NET 6.0.4 (6.0.422.16404), X64 RyuJIT
+- Job-ZSFKTD : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86
+- Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86
+- Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86
 
 
 |                  Method |        Job |                Runtime |           IrcMessage |         Mean |      Error |     StdDev |    StdErr |          Min |           Q1 |       Median |           Q3 |          Max |         Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
@@ -490,24 +490,24 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 |          RegexBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 |  @bad(...)op p [857] | 16,488.77 ns |  25.187 ns |  22.328 ns |  5.967 ns | 16,458.59 ns | 16,469.74 ns | 16,486.16 ns | 16,506.86 ns | 16,525.58 ns |     60,647.3 |  1.00 |      Yes | 0.6714 |      - |         - |
 </details>
 
-  
+
 ## IRC (chat) message tags deconstruction
 
-Partial clarification on this can be found [here.](#irc-chat-message-tags-deconstruction)  
-However, this resultset also contains a whole of implementations that aren't covered in there and thus I also recommend taking a look at the actual benchmark class. This one is also linked in the clarification above.
+Partial clarification on this can be found [here.](#irc-chat-message-tags-deconstruction)
+However, this resultset also contains a whole of implementations that aren't covered in there, and thus I also recommend taking a look at the actual benchmark class. This one is also linked in the clarification above.
 
 <details>
 <summary>Click to expand!</summary>
 
-BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
-AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
-- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-CIRMVA : .NET 5.0.16 (5.0.1622.16705), X64 RyuJIT  
-- Job-NVAYXH : .NET 6.0.4 (6.0.422.16404), X64 RyuJIT  
-- Job-ZSFKTD : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86  
-- Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86  
-- Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86 
+BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
+- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-CIRMVA : .NET 5.0.16 (5.0.1622.16705), X64 RyuJIT
+- Job-NVAYXH : .NET 6.0.4 (6.0.422.16404), X64 RyuJIT
+- Job-ZSFKTD : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86
+- Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86
+- Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86
 
 
 |                                  Method |        Job |                Runtime |             Message |        Mean |     Error |    StdDev |   StdErr |         Min |          Q1 |      Median |          Q3 |         Max |        Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
@@ -676,22 +676,22 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 </details>
 
 
-## IRC (chat) message compound deconstruction  
+## IRC (chat) message compound deconstruction
 
 Clarification on this can be found [here.](#irc-chat-message-compound-deconstruction)
 
 <details>
 <summary>Click to expand!</summary>
 
-BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
-AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
-- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-CIRMVA : .NET 5.0.16 (5.0.1622.16705), X64 RyuJIT  
-- Job-NVAYXH : .NET 6.0.4 (6.0.422.16404), X64 RyuJIT  
-- Job-ZSFKTD : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86  
-- Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86  
-- Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86 
+BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
+- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-CIRMVA : .NET 5.0.16 (5.0.1622.16705), X64 RyuJIT
+- Job-NVAYXH : .NET 6.0.4 (6.0.422.16404), X64 RyuJIT
+- Job-ZSFKTD : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86
+- Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86
+- Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86
 
 
 |                  Method |        Job |                Runtime |           IrcMessage |         Mean |      Error |     StdDev |    StdErr |          Min |           Q1 |       Median |           Q3 |          Max |         Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
@@ -862,20 +862,20 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 
 ## Emoji parsing
 
-Clarification on this can be found [here.](#emoji-parsing)  
+Clarification on this can be found [here.](#emoji-parsing)
 
 <details>
 <summary>Click to expand!</summary>
 
-BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
-AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
-- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-CIRMVA : .NET 5.0.16 (5.0.1622.16705), X64 RyuJIT  
-- Job-NVAYXH : .NET 6.0.4 (6.0.422.16404), X64 RyuJIT  
-- Job-ZSFKTD : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86  
-- Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86  
-- Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86 
+BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
+- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-CIRMVA : .NET 5.0.16 (5.0.1622.16705), X64 RyuJIT
+- Job-NVAYXH : .NET 6.0.4 (6.0.422.16404), X64 RyuJIT
+- Job-ZSFKTD : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86
+- Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86
+- Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86
 
 
 |                                  Method |        Job |                Runtime |             Message |        Mean |     Error |    StdDev |   StdErr |         Min |          Q1 |      Median |          Q3 |         Max |        Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
