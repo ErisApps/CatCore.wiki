@@ -1,5 +1,5 @@
-This page shows the results of CatCore’s performance benchmarks and serves as a comparison with the old ChatCore implementation.  
-The initial resultsets are a subset of the ones that apply to Beat Saber, scoped to the specific version of the Unity Mono runtime. 
+This page shows the results of CatCore’s performance benchmarks and serves as a comparison with the old ChatCore implementation. 
+The initial resultsets are a subset of the ones that apply to Beat Saber, scoped to the specific version of the Unity Mono runtime.  
 Further down, the full benchmark results are provided, which consist of runs against the following runtimes:  
 * .NET 5
 * .NET 6
