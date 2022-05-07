@@ -187,7 +187,7 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 
 ## IRC (chat) message compound deconstruction
 
-This set of results is in short the combination of the 2 prior mentioned optimizations, working in tandem. The intent of this is to actually give a better idea of just how much of an impact those, on their own already impressive results, actually have when we actually piece them together. Simple maths would tell us that 1 + 1 = 2, but nothing could be further from the actual truth in this case.  
+In short, this set of results is the combination of the 2 prior mentioned optimizations, working in tandem. The intent of this is to actually give a better idea of just how much of an impact those, on their own already impressive results, actually have when we actually piece them together. Simple maths would tell us that 1 + 1 = 2, but nothing could be further from the actual truth in this case.  
 
 By combining these 2 parts, we can either end up improving or worsening the overall performance of each implementation. This is however also highly dependent on several factors, for example, but not limited to:  
 - Runtime characteristics
