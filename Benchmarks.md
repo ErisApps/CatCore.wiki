@@ -1,5 +1,6 @@
-This page will show the results of benchmarks that were written to test the performance of CatCore, and serves as a comparison with the old ChatCore implementation as well. The initial resultsets will be a subset of the ones that apply to Beat Saber (scoped to the specific version of the Unity Mono runtime).  
-However, I'll also be providing the full benchmark run results below though, those results consists of runs against the runtimes listed below:
+This page shows the results of CatCore’s performance benchmarks and serves as a comparison with the old ChatCore implementation.  
+The initial resultsets are a subset of the ones that apply to Beat Saber, scoped to the specific version of the Unity Mono runtime.  
+Further down, the full benchmark results are provided, which consist of runs against the following runtimes:  
 * .NET 5
 * .NET 6
 * .NET Framework 4.7.2
@@ -7,10 +8,13 @@ However, I'll also be providing the full benchmark run results below though, tho
 * Mono Unity 2021.2.0b4
 * Mono Unity 2022.1.0a12
 
-# Explanation
-Before getting to the actual benchmarks and results, it's probably a good idea to have a bit of understanding on how to interpret the results. So hereby a small legend on what each and every column means.
+# Legend
+Before getting to the actual benchmarks and results, it's probably a good idea to have a bit of understanding of how to interpret the results. So here is a small legend on what each and every column means.
 
 ```
+  Method    : Name of the benchmark case
+  Job       : Id of the benchmark run. Can be ignored
+  Runtime   : Denotes the name and version of the runtime.
   Mean      : Arithmetic mean of all measurements
   Error     : Half of 99.9% confidence interval
   StdDev    : Standard deviation of all measurements
@@ -22,7 +26,6 @@ Before getting to the actual benchmarks and results, it's probably a good idea t
   Max       : Maximum
   Op/s      : Operation per second
   Ratio     : Mean of the ratio distribution ([Current]/[Baseline])
-  RatioSD   : Standard deviation of the ratio distribution ([Current]/[Baseline])
   Gen 0     : GC Generation 0 collects per 1000 operations
   Gen 1     : GC Generation 1 collects per 1000 operations
   Allocated : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
@@ -31,20 +34,20 @@ Before getting to the actual benchmarks and results, it's probably a good idea t
 
 This is, however, a lot of information and might be a bit overwhelming, so in short, you mainly want to focus on the following columns.
 - `Method`: This is a pretty important column as it shows the actual name of the implementation to which the results next to it belong.  
-- `mean` and `error`: The mean column indicates how much (or little) time was spend executing the implementation a single time on average, while the error column indicates the margin of error. You would want these numbers to be as **LOW** as possible.  
-- `Op/s`: This column indicates how many times said implementation could be executed in the timespan of a second. You want to these numbers to be as **HIGH** as possible.  
+- `mean` and `error`: The mean column indicates how much (or little) time was spent executing the implementation a single time on average, while the error column indicates the margin of error. You would want these numbers to be as **LOW** as possible.  
+- `Op/s`: This column indicates how many times said implementation could be executed in the timespan of a second. You want these numbers to be as **HIGH** as possible.  
 
 Those should give you a pretty good idea on how to interpret the results, applicable to Beat Saber at least.  
 
 However, the raw resultsets below contain a few more columns that might be of interest.  
-- `Runtime`: This one indicates the runtime and version in which the implementations were being run.  
-- `Gen 0`, `Gen 1`, `Allocated`: Those columns indicate how much garbage is being generated during the runs of the methods. You want those to be as **LOW** as possible, as a garbage collection trigger is often the cause of a lagspike.  
+- `Runtime`: This one indicates the runtime and version in which the implementations were being run. This is handy to know because different runtime (versions) can have varying characteristics.  
+- `Gen 0`, `Gen 1`, `Allocated`: The first 2 columns indicate how much the garbage collector is pressured, while the third one denotes how much garbage is being generated during a singular run of the the method. You want those to be as **LOW** as possible, as a garbage collection trigger is often the cause of a lag spike.  
 
 # Mono Unity 2019.4.28f1 (Beat Saber)
 
-The main part of the optimizations were focused on the chat handling part of CatCore. Given that the old implementation was relying on a bunch of Regular Expressions (also known as "Regex"), which are... incredibly slow, especially in Mono Unity, as well not exactly fool-proof I decided to replace all of them with tailor-made logic.  
+Most of the optimizations were focused on the chat handling part of CatCore. Given that the old implementation was relying on a bunch of Regular Expressions (also known as "Regex"), which are... incredibly slow, especially in Mono Unity, as well not exactly foolproof I decided to replace all of them with tailor-made logic.  
 
-The first 3 sets of benchmarks will be regarding the actual deconstruction of an incoming chat message, the fourth benchmark encompasses the performance improvemens when a raw incoming chat mesage consists of multiple messages, while the fifth impacts the performance of detecting emotes in a chat message.  
+The first 3 sets of benchmarks will be regarding the actual deconstruction of an incoming chat message, the fourth benchmark encompasses the performance improvements when a raw incoming chat message consists of multiple messages, while the fifth impacts the performance of detecting emotes in a chat message.  
 
 ## High-level IRC (chat) message deconstruction
 
@@ -58,13 +61,13 @@ Okay so, "High-level IRC (chat) message deconstruction"... it's a mouthful, but 
 
 It's important to note that of those 5 parts, `CommandType` is the only one which is required to be present. All the other parts can be omitted depending on the `CommandType` itself.  
 
-Thus... with that small explanation out of the way, it's time to actually explain the goal of this benchmark, namely optimizing the splitting of an entire message in those 5 different parts.  
+Thus... with that small explanation out of the way, it's time to explain the goal of this benchmark, namely optimizing the splitting of an entire message into those 5 different parts.  
 
 Our benchmark itself consists of 2 methods that can both handle this for us:  
 1. **RegexBenchmark**  
-   This is the old ChatCore implementation that relies on Regular Expressions (also known as "Regex" from here on out), however... it's known to be hard to write, and it's highly likely that one ends up writing an imperformant Regex as well. That's why I wrote 2.  
+   This is the old ChatCore implementation that relies on Regular Expressions (also known as "Regex" from here on out), however... it's known to be hard to write, and it's highly likely that one ends up writing an poorly performing Regex as well. That's why I wrote 2.  
 2. **SpanDissectionBenchmark**  
-   This is the new CatCore implementation. This is basically a tailor-made parser for those messages that also leverages some newer runtime features to reduce memory allocations. As a result of that, it also tries reduce the amount of "Stop the world" garbage collection cycles (by players also known as a "lagspikes").
+   This is the new CatCore implementation. This is basically a tailor-made parser for those messages that also leverages some newer runtime features to reduce memory allocations. As a result of that, it also tries to reduce the amount of "Stop the world" garbage collection cycles (by players also known as "lag spikes").
 
 This benchmark was also parameterized to test the old and new implementations against several different messages.  
 Those messages are actual real-world data, this means that they're messages that actually were sent at some point in time.  
@@ -149,7 +152,7 @@ Without further ado, the explanation of the actual benchmark cases:
    This was actually already the third iteration of one of the ways I came up with and works in a different way as it ditches the Regex used in the first case entirely. The 2 versions prior to this one still had some room for performance improvement and reduction of memory pressure (and were both also broken and fixed at some point), but their results will also be included in the full resultset below.
 
 This benchmark is also parameterized to make sure it performs well, regardless of the workload.  
-Below the possible parameters.  
+Below the possible parameters, the parameter that's being used in a specific benchmark case will be shown in the `IrcMessage` column.  
 
 1. badge-info=;badges=;color=;display-name=bonkeybob;emotes=;flags=;id=108b80a1-7829-4879-86cc-953c3a6b122b;mod=0;room-id=62975335;subscriber=0;tmi-sent-ts=1617644112658;turbo=0;user-id=549616012;user-type=
 2. badge-info=subscriber/1;badges=broadcaster/1,subscriber/0;client-nonce=1ef9899702c12a2081fa33899d7e8465;color=#FF69B4;display-name=RealEris;emotes=;flags=;id=b4595e1c-dd1b-4e45-b7df-a3403c945ad6;mod=0;room-id=405499635;subscriber=1;tmi-sent-ts=1614390981294;turbo=0;user-id=405499635;user-type=
@@ -184,7 +187,7 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 
 ## IRC (chat) message compound deconstruction
 
-This set of results is in short the combination of the 2 prior mentioned optimizations, working in tandem. The intent of this is to actually give a better idea on just how much of an impact those, on their own already impressive results, actually have when we actually piece them together. Simple maths would tell us that 1 + 1 = 2, but nothing could be further from the actual truth in this case.  
+This set of results is in short the combination of the 2 prior mentioned optimizations, working in tandem. The intent of this is to actually give a better idea of just how much of an impact those, on their own already impressive results, actually have when we actually piece them together. Simple maths would tell us that 1 + 1 = 2, but nothing could be further from the actual truth in this case.  
 
 By combining these 2 parts, we can either end up improving or worsening the overall performance of each implementation. This is however also highly dependent on several factors, for example, but not limited to:  
 - Runtime characteristics
@@ -194,9 +197,9 @@ By combining these 2 parts, we can either end up improving or worsening the over
 
 As (somewhat) mentioned before, the compound deconstruction benchmark case consists of 2 different implementations:  
 1. **RegexBenchmark**  
-   This is the old ChatCore implementation that relies on 2 Regexes to achieve its goal. The regexes itself are fairly complex, but the overall amount of code is fairly low.  
+   This is the old ChatCore implementation that relies on 2 Regexes to achieve its goal. The regexes themselves are fairly complex, but the overall amount of code is fairly low.  
 2. **SpanDissectionBenchmark**  
-   This one is the new CatCore implementation. It consists of the 2 tailor-made parsers that were performance tested earlier. It's a whole lot of code that's also complex to a certain degree, but is able to use newer runtime features to achieve better performance.  
+   This one is the new CatCore implementation. It consists of the 2 tailor-made parsers that were performance tested earlier. It's a whole lot of code that's also complex to a certain degree, but can use newer runtime features to achieve better performance.  
 
 This benchmark utilizes the same parameters as the ones used in the [High-level IRC (chat) message deconstruction section](#high-level-irc-chat-message-deconstruction).
 
@@ -253,7 +256,7 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 
 The 3 prior sections described the optimizations done to handle a singular IRC (chat) message, however... it's also possible that the raw message that we receive consists of multiple messages that all need to be handled.  
 This was already done properly by the new CatCore implementation, but I figured that even with the new implementation, there was still some room for improvement.  
-The logic to split up the raw text in multiple messages that could be handled on their own, created some unnecessary garbage as the standalone message would be deconstructed even more moments later.  
+The logic to split up the raw text into multiple messages that could be handled on their own, created some unnecessary garbage as the standalone message would be deconstructed even more moments later.  
 Thus by leveraging some newer runtime features, we could actually reduce a lot of the memory pressure by simply creating less garbage, gaining some more performance in the process.  
 
 This benchmark set consists of 2 implementations:  
@@ -262,9 +265,9 @@ This implementation is based on splitting the whole raw message objects beforeha
 2. **InlineSpanBasedSplitBenchmark**  
 This implementation actually differs a bit from the prior one.  
 First, it doesn't really create full objects that contain the messages, but instead creates some kind of wrapper that points to the same block of memory. This had the added benefit that said wrapper could be reused as part of the optimization, as the code to deconstruct a singular message already used such a wrapper already internally.  
-Secondly, the splitting happens on-the-fly, compared to having creating the list beforehand. This also saves us an allocation of the list itself.  
+Secondly, the splitting happens on-the-fly, compared to having to create the list beforehand. This also saves us an allocation of the list itself.  
 
-This benchmark isn't exactly parameterized and was instead, but was instead tested against a singular set a messages. This because messages aren't grouped that much usually.  
+This benchmark isn't exactly parameterized and was instead, but was instead tested against a singular set a messages. This is because messages aren't grouped that much usually.  
 1. :tmi.twitch.tv 001 realeris :Welcome, GLHF!\r\n:tmi.twitch.tv 002 realeris :Your host is tmi.twitch.tv\r\n:tmi.twitch.tv 003 realeris :This server is rather new\r\n:tmi.twitch.tv 004 realeris :-\r\n:tmi.twitch.tv 375 realeris :-\r\n:tmi.twitch.tv 372 realeris :You are in a maze of twisty passages, all alike.\r\n:tmi.twitch.tv 376 realeris :>\r\n@badge-info=;badges=;color=#FF69B4;display-name=RealEris;emote-sets=0,237026,489998,300374282,303670737,477339272,592920959,610186276;user-id=405499635;user-type= :tmi.twitch.tv GLOBALUSERSTATE\r\n
 
 
@@ -291,11 +294,11 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 
 ## Emoji parsing
 
-This benchmark is related to the code that does the detection of Unicode emojis in chat messages. For example, in the chat message "I ❤️ playing games!", it will detect the heart emoji as well, as on which position it occurred in the chat message. This will allow programs/mods to properly visualize the actual emoji instead of just showing the text representation.  
+This benchmark is related to the code that does the detection of Unicode emojis in chat messages. For example, in the chat message "I ❤️ playing games!", it will detect the heart emoji, as well  as in which position it occurred in the chat message. This will allow programs/mods to properly visualize the actual emoji instead of just showing the text representation.  
 
 > ℹ️ **Additional information**  
-> It's also important to note that performance was not the only thing that was heavily improved in this area. The other key points that were also addressed, is its maintainability (updating for newer unicode emoji versions is as simple as updating a reference file now), as well as its correctness in detecting emotes, as can be seen on the screenshot below.  
-It's also good to know that the new implementation was updated in the meantime to support Unicode 14.0 emojis, while the old implementation is still lagging behind, the tests below were ran against the Unicode 13.1 Emoji reference file.  
+> It's also important to note that performance was not the only thing that was heavily improved in this area. The other key points that were also addressed, are its maintainability (updating for newer unicode emoji versions is as simple as updating a reference file now), as well as its correctness in detecting emotes, as can be seen on the screenshot below.  
+It's also good to know that the new implementation was updated in the meantime to support Unicode 14.0 emojis, while the old implementation is still lagging behind, the tests below were run against the Unicode 13.1 Emoji reference file.  
 > ![Emoji parser unit test results](https://user-images.githubusercontent.com/25928757/166871840-16bf128f-c8a6-4c98-9f36-f236ccf07c54.png)
 
 
@@ -307,7 +310,7 @@ This benchmark consists of 3 possible implementations that could be used to pars
 3. **CatCoreTwemojiReimplementationBenchmark**  
    This is the method that's currently in use in CatCore, and is based on an entirely different approach. More details about the actual implementation can be found in the [CatCore.Emoji GitHub repository](https://github.com/ErisApps/CatCore.Emoji).  
 
-Furthermore, those 3 implementations got performance tested against 3 different input values to ensure that their performance wasn't solely based on a single (possibly flawed) approach.  
+Furthermore, those 3 implementations got performance tested against 3 different input values to ensure that their performance wasn't solely based on a single (possibly flawed) approach. The parameter that's being used in a specific benchmark case will be shown in the `Message` column.
 
 1. I 🧡 Twemoji! 🥳
 2. I've eaten Chinese food 😱😍🍱🍣🍥🍙🍘🍚🍜🍱🍣🍥🍙🍘🍚🍜
@@ -341,7 +344,7 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 
 # Full resultset
 
-As mentioned earlier, this section contains the full resultset, measuring the performance of the benchmark cases above, but across several runtimes. This because some runtime implementations have different performance characteristics.  
+As mentioned earlier, this section contains the full resultset, measuring the performance of the benchmark cases above, but across several runtimes. This is because some runtime implementations have different performance characteristics.  
 
 ## High-level IRC (chat) message deconstruction
 
