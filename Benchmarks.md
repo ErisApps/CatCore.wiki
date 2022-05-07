@@ -1,5 +1,5 @@
 This page shows the results of CatCore’s performance benchmarks and serves as a comparison with the old ChatCore implementation.  
-The initial resultsets are a subset of the ones that apply to Beat Saber, scoped to the specific version of the Unity Mono runtime.  
+The initial resultsets are a subset of the ones that apply to Beat Saber, scoped to the specific version of the Unity Mono runtime. 
 Further down, the full benchmark results are provided, which consist of runs against the following runtimes:  
 * .NET 5
 * .NET 6
@@ -45,7 +45,7 @@ However, the raw resultsets below contain a few more columns that might be of in
 
 # Mono Unity 2019.4.28f1 (Beat Saber)
 
-Most of the optimizations were focused on the chat handling part of CatCore. Given that the old implementation was relying on a bunch of Regular Expressions (also known as "Regex"), which are... incredibly slow, especially in Mono Unity, as well not exactly foolproof I decided to replace all of them with tailor-made logic.  
+Most of the optimizations were focused on the chat handling part of CatCore. Given that the old implementation was relying on a bunch of Regular Expressions (also known as "Regex"), which are... incredibly slow, especially in Mono Unity, as well as not exactly being foolproof, I decided to replace all of them with tailor-made logic.  
 
 The first 3 sets of benchmarks will be regarding the actual deconstruction of an incoming chat message, the fourth benchmark encompasses the performance improvements when a raw incoming chat message consists of multiple messages, while the fifth impacts the performance of detecting emotes in a chat message.  
 
