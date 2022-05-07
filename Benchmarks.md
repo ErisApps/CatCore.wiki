@@ -202,7 +202,7 @@ This benchmark utilizes the same parameters as the ones used in the [High-level 
 
 
 ### TL;DR
-For the short and more technical messages (cases 1 - 5), we can see an, on average, **improvement of 7.5x~8.5x**.
+For the short and more technical messages (cases 1 - 5), we can see an, on average, **improvement of 7.5x~8.5x**.  
 For actual chat messages (cases 6-9), we do actually see even more impressive improvements.
 - **A ~45x improvement** for a message as simple as "hey"
 - **An improvement of almost ~3500x** for a max length (500 characters) chat message.
@@ -269,7 +269,7 @@ This benchmark isn't exactly parameterized and was instead, but was instead test
 
 
 ### TL;DR
-We're seeing an average improvement of ~1.28x in this area.
+We're seeing **an average improvement of ~1.28x** in this area.
 This will probably be the smallest gain we've seen so far, but contributes once again to the overall performance improvements of CatCore as a whole.
 
 The benchmark results are reproducible by executing the following benchmark: [TwitchIrcMultiMessageCompoundDeconstructionBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/TwitchIRCMessageDeconstruction/TwitchIrcMultiMessageCompoundDeconstructionBenchmark.cs)
