@@ -1,4 +1,4 @@
-This page will show the results of benchmarks that were written to test the performance of CatCore, and serves as a comparison with the old ChatCore implementation as well. The initial resultsets will be a subset of the ones that apply to Beat Saber (scoped to the specific version of the Unity Mono runtime).
+This page will show the results of benchmarks that were written to test the performance of CatCore, and serves as a comparison with the old ChatCore implementation as well. The initial resultsets will be a subset of the ones that apply to Beat Saber (scoped to the specific version of the Unity Mono runtime).  
 However, I'll also be providing the full benchmark run results below though, those results consists of runs against the runtimes listed below:
 * .NET 5
 * .NET 6
@@ -44,7 +44,7 @@ However, the raw resultsets below contain a few more columns that might be of in
 
 The main part of the optimizations were focused on the chat handling part of CatCore. Given that the old implementation was relying on a bunch of Regular Expressions (also known as "Regex"), which are... incredibly slow, especially in Mono Unity, as well not exactly fool-proof I decided to replace all of them with tailor-made logic.  
 
-The first 3 sets of benchmarks will be regarding the actual deconstruction of an incoming chat message, while the fourth impacts the performance of detecting emotes in a chat message.  
+The first 3 sets of benchmarks will be regarding the actual deconstruction of an incoming chat message, the fourth benchmark encompasses the performance improvemens when a raw incoming chat mesage consists of multiple messages, while the fifth impacts the performance of detecting emotes in a chat message.  
 
 ## High-level IRC (chat) message deconstruction
 
@@ -58,7 +58,7 @@ Okay so, "High-level IRC (chat) message deconstruction"... it's a mouthful, but 
 
 It's important to note that of those 5 parts, `CommandType` is the only one which is required to be present. All the other parts can be omitted depending on the `CommandType` itself.  
 
-Thus... with that small explanation out of the way, it's time to actually explain the goal of this benchmark, namely optimizing the splitting of an entire message in those 5 different parts.
+Thus... with that small explanation out of the way, it's time to actually explain the goal of this benchmark, namely optimizing the splitting of an entire message in those 5 different parts.  
 
 Our benchmark itself consists of 2 methods that can both handle this for us:  
 1. **RegexBenchmark**  
@@ -139,7 +139,7 @@ As mentioned earlier, the tags of a message are in short basically some metadata
 - Information about the person who sent the message (eg: their actual chosen display name, their preferred chat color, badges, ...)
 - ...
 
-However, even this is received in 1 long piece of text, and to make it easier for other dependent mods/programs to actually work with this data. CatCore will actually pre-parse the tags as well. However, there are many approaches to do this, with one being faster or slower than the other, so I ended up coming up with a wide variety of implementations. However, for the sake of simplicity, I'll only be comparing the old ChatCore one and the new CatCore one.
+However, even this is received in 1 long piece of text, and to make it easier for other dependent mods/programs to actually work with this data. CatCore will actually pre-parse the tags as well. However, there are many approaches to do this, with one being faster or slower than the other, so I ended up coming up with a wide variety of implementations. However, for the sake of simplicity, I'll only be comparing the old ChatCore one and the new CatCore one.  
 
 Without further ado, the explanation of the actual benchmark cases:  
 
