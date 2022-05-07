@@ -251,7 +251,42 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 
 ## Multi IRC (chat) message deconstruction
 
-:warning: This section is still a work-in-progress
+The 3 prior sections described the optimizations done to handle a singular IRC (chat) message, however... it's also possible that the raw message that we receive consists of multiple messages that all need to be handled.
+This was already done properly by the new CatCore implementation, but I figured that even with the new implementation, there was still some room for improvement.
+The logic to split up the raw text in multiple messages that could be handled on their own, created some unnecessary garbage as the standalone message would be deconstructed even more moments later.
+Thus by leveraging some newer runtime features, we could actually reduce a lot of the memory pressure by simply creating less garbage, gaining some more performance in the process.
+
+This benchmark set consists of 2 implementations:
+1. **IntermediateStringSplitBenchmark**
+This implementation is based on splitting the whole raw message objects beforehand, creating a list of messages that had to be handled.
+2. **InlineSpanBasedSplitBenchmark**
+This implementation actually differs a bit from the prior one.
+First, it doesn't really create full objects that contain the messages, but instead creates some kind of wrapper that points to the same block of memory. This had the added benefit that said wrapper could be reused as part of the optimization, as the code to deconstruct a singular message already used such a wrapper already internally.
+Secondly, the splitting happens on-the-fly, compared to having creating the list beforehand. This also saves us an allocation of the list itself.
+
+This benchmark isn't exactly parameterized and was instead, but was instead tested against a singular set a messages. This because messages aren't grouped that much usually.
+1. :tmi.twitch.tv 001 realeris :Welcome, GLHF!\r\n:tmi.twitch.tv 002 realeris :Your host is tmi.twitch.tv\r\n:tmi.twitch.tv 003 realeris :This server is rather new\r\n:tmi.twitch.tv 004 realeris :-\r\n:tmi.twitch.tv 375 realeris :-\r\n:tmi.twitch.tv 372 realeris :You are in a maze of twisty passages, all alike.\r\n:tmi.twitch.tv 376 realeris :>\r\n@badge-info=;badges=;color=#FF69B4;display-name=RealEris;emote-sets=0,237026,489998,300374282,303670737,477339272,592920959,610186276;user-id=405499635;user-type= :tmi.twitch.tv GLOBALUSERSTATE\r\n
+
+
+### TL;DR
+We're seeing an average improvement of ~1.28x in this area.
+This will probably be the smallest gain we've seen so far, but contributes once again to the overall performance improvements of CatCore as a whole.
+
+The benchmark results are reproducible by executing the following benchmark: [TwitchIrcMultiMessageCompoundDeconstructionBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/TwitchIRCMessageDeconstruction/TwitchIrcMultiMessageCompoundDeconstructionBenchmark.cs)
+
+
+***
+
+BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
+- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86
+
+
+|                           Method |        Job |                Runtime |  RawIrcMultiMessage |     Mean |     Error |    StdDev |    StdErr |      Min |       Q1 |   Median |       Q3 |      Max |      Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
+|--------------------------------- |----------- |----------------------- |----------------- |---------:|----------:|----------:|----------:|---------:|---------:|---------:|---------:|---------:|----------:|------:|--------- |-------:|-------:|----------:|
+|    InlineSpanBasedSplitBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 | :tmi(...)TE[528] | 5.119 μs | 0.0152 μs | 0.0135 μs | 0.0036 μs | 5.089 μs | 5.115 μs | 5.118 μs | 5.128 μs | 5.139 μs | 195,360.5 |  0.78 |       No | 0.4883 |      - |         - |
+| IntermediateStringSplitBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 | :tmi(...)TE[528] | 6.578 μs | 0.0154 μs | 0.0128 μs | 0.0036 μs | 6.553 μs | 6.572 μs | 6.577 μs | 6.582 μs | 6.607 μs | 152,015.2 |  1.00 |      Yes | 1.3275 |      - |         - |
 
 
 ## Emoji parsing
@@ -857,6 +892,46 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 |                         |            |                        |                      |                  |               |               |               |                  |                  |                  |                  |                  |               |       |          |        |        |           |
 | SpanDissectionBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 |  @bad(...)op p [857] |      2,806.84 ns |      9.504 ns |      8.891 ns |      2.296 ns |      2,795.76 ns |      2,800.26 ns |      2,804.89 ns |      2,812.07 ns |      2,825.11 ns |    356,272.26 | 0.000 |       No | 0.6790 |      - |         - |
 |          RegexBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 |  @bad(...)op p [857] | 14,229,199.55 ns | 54,962.568 ns | 48,722.885 ns | 13,021.739 ns | 14,163,942.19 ns | 14,198,128.52 ns | 14,223,374.22 ns | 14,238,542.19 ns | 14,331,076.56 ns |         70.28 | 1.000 |      Yes |      - |      - |         - |
+</details>
+
+
+## Multi IRC (chat) message deconstruction
+
+Clarification on this can be found [here.](#multi-irc-chat-message-deconstruction)
+
+<details>
+<summary>Click to expand!</summary>
+
+BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
+- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-CIRMVA : .NET 5.0.16 (5.0.1622.16705), X64 RyuJIT
+- Job-NVAYXH : .NET 6.0.4 (6.0.422.16404), X64 RyuJIT
+- Job-ZSFKTD : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86
+- Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86
+- Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86
+
+
+|                           Method |        Job |                Runtime |  RawIrcMultiMessage |     Mean |     Error |    StdDev |    StdErr |      Min |       Q1 |   Median |       Q3 |      Max |      Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
+|--------------------------------- |----------- |----------------------- |----------------- |---------:|----------:|----------:|----------:|---------:|---------:|---------:|---------:|---------:|----------:|------:|--------- |-------:|-------:|----------:|
+|    InlineSpanBasedSplitBenchmark | Job-CIRMVA |               .NET 5.0 | :tmi(...)TE[528] | 1.583 μs | 0.0101 μs | 0.0090 μs | 0.0024 μs | 1.573 μs | 1.577 μs | 1.580 μs | 1.590 μs | 1.604 μs | 631,600.4 |  0.85 |       No | 0.2728 |      - |   2,288 B |
+| IntermediateStringSplitBenchmark | Job-CIRMVA |               .NET 5.0 | :tmi(...)TE[528] | 1.857 μs | 0.0139 μs | 0.0116 μs | 0.0032 μs | 1.843 μs | 1.849 μs | 1.858 μs | 1.864 μs | 1.883 μs | 538,443.5 |  1.00 |      Yes | 0.4501 | 0.0019 |   3,768 B |
+|                                  |            |                        |                  |          |           |           |           |          |          |          |          |          |           |       |          |        |        |           |
+|    InlineSpanBasedSplitBenchmark | Job-NVAYXH |               .NET 6.0 | :tmi(...)TE[528] | 1.388 μs | 0.0028 μs | 0.0023 μs | 0.0006 μs | 1.383 μs | 1.387 μs | 1.389 μs | 1.390 μs | 1.391 μs | 720,493.0 |  0.91 |       No | 0.2728 |      - |   2,288 B |
+| IntermediateStringSplitBenchmark | Job-NVAYXH |               .NET 6.0 | :tmi(...)TE[528] | 1.530 μs | 0.0089 μs | 0.0074 μs | 0.0021 μs | 1.514 μs | 1.526 μs | 1.528 μs | 1.536 μs | 1.540 μs | 653,798.5 |  1.00 |      Yes | 0.4501 | 0.0019 |   3,768 B |
+|                                  |            |                        |                  |          |           |           |           |          |          |          |          |          |           |       |          |        |        |           |
+|    InlineSpanBasedSplitBenchmark | Job-ZSFKTD |   .NET Framework 4.7.2 | :tmi(...)TE[528] | 2.370 μs | 0.0058 μs | 0.0051 μs | 0.0014 μs | 2.363 μs | 2.366 μs | 2.369 μs | 2.371 μs | 2.380 μs | 422,019.8 |  0.86 |       No | 0.3929 |      - |   2,503 B |
+| IntermediateStringSplitBenchmark | Job-ZSFKTD |   .NET Framework 4.7.2 | :tmi(...)TE[528] | 2.745 μs | 0.0255 μs | 0.0226 μs | 0.0060 μs | 2.715 μs | 2.728 μs | 2.744 μs | 2.757 μs | 2.791 μs | 364,323.2 |  1.00 |      Yes | 0.9727 | 0.0038 |   6,146 B |
+|                                  |            |                        |                  |          |           |           |           |          |          |          |          |          |           |       |          |        |        |           |
+|    InlineSpanBasedSplitBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 | :tmi(...)TE[528] | 5.119 μs | 0.0152 μs | 0.0135 μs | 0.0036 μs | 5.089 μs | 5.115 μs | 5.118 μs | 5.128 μs | 5.139 μs | 195,360.5 |  0.78 |       No | 0.4883 |      - |         - |
+| IntermediateStringSplitBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 | :tmi(...)TE[528] | 6.578 μs | 0.0154 μs | 0.0128 μs | 0.0036 μs | 6.553 μs | 6.572 μs | 6.577 μs | 6.582 μs | 6.607 μs | 152,015.2 |  1.00 |      Yes | 1.3275 |      - |         - |
+|                                  |            |                        |                  |          |           |           |           |          |          |          |          |          |           |       |          |        |        |           |
+|    InlineSpanBasedSplitBenchmark | Job-UGEEKR |  Mono Unity 2021.2.0b4 | :tmi(...)TE[528] | 3.775 μs | 0.0056 μs | 0.0049 μs | 0.0013 μs | 3.766 μs | 3.772 μs | 3.776 μs | 3.778 μs | 3.785 μs | 264,883.6 |  0.91 |       No | 0.4349 |      - |         - |
+| IntermediateStringSplitBenchmark | Job-UGEEKR |  Mono Unity 2021.2.0b4 | :tmi(...)TE[528] | 4.157 μs | 0.0066 μs | 0.0055 μs | 0.0015 μs | 4.149 μs | 4.152 μs | 4.159 μs | 4.161 μs | 4.166 μs | 240,532.2 |  1.00 |      Yes | 0.7553 |      - |         - |
+|                                  |            |                        |                  |          |           |           |           |          |          |          |          |          |           |       |          |        |        |           |
+|    InlineSpanBasedSplitBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 | :tmi(...)TE[528] | 3.877 μs | 0.0164 μs | 0.0146 μs | 0.0039 μs | 3.861 μs | 3.870 μs | 3.872 μs | 3.880 μs | 3.913 μs | 257,911.8 |  0.94 |       No | 0.4349 |      - |         - |
+| IntermediateStringSplitBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 | :tmi(...)TE[528] | 4.110 μs | 0.0086 μs | 0.0071 μs | 0.0020 μs | 4.098 μs | 4.108 μs | 4.112 μs | 4.115 μs | 4.120 μs | 243,297.0 |  1.00 |      Yes | 0.7553 |      - |         - |
 </details>
 
 
