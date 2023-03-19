@@ -275,7 +275,7 @@ This benchmark isn't exactly parameterized and was instead, but was instead test
 
 
 ### TL;DR  
-We're seeing **an average improvement of ~1.28x** in this area.  
+We're seeing **an average improvement of ~1.23x** in this area when the initial implementation is used. Starting with CatCore v1.1.0, this factor gets improved with another ~1.08x on average, which results in **an average improvement, compared to baseline, of ~1.33x**. 
 This will probably be the smallest gain we've seen so far, but contributes once again to the overall performance improvements of CatCore as a whole.  
 
 The benchmark results are reproducible by executing the following benchmark: [TwitchIrcMultiMessageCompoundDeconstructionBenchmark.cs](https://github.com/ErisApps/CatCore/blob/main/CatCoreBenchmarkSandbox/Benchmarks/TwitchIRCMessageDeconstruction/TwitchIrcMultiMessageCompoundDeconstructionBenchmark.cs)
