@@ -259,13 +259,16 @@ This was already done properly by the new CatCore implementation, but I figured 
 The logic to split up the raw text into multiple messages that could be handled on their own, created some unnecessary garbage as the standalone message would be deconstructed even more moments later.  
 Thus by leveraging some newer runtime features, we could actually reduce a lot of the memory pressure by simply creating less garbage, gaining some more performance in the process.  
 
-This benchmark set consists of 2 implementations:  
+This benchmark set consists of 3 implementations:  
 1. **IntermediateStringSplitBenchmark**  
 This implementation is based on splitting the whole raw message objects beforehand, creating a list of messages that had to be handled.  
-2. **InlineSpanBasedSplitBenchmark**  
+2. **InlineSpanBasedSplitBenchmarkV1**  (Shipped initially) 
 This implementation actually differs a bit from the prior one.  
 First, it doesn't really create full objects that contain the messages, but instead creates some kind of wrapper that points to the same block of memory. This had the added benefit that said wrapper could be reused as part of the optimization, as the code to deconstruct a singular message already used such a wrapper already internally.  
-Secondly, the splitting happens on-the-fly, compared to having to create the list beforehand. This also saves us an allocation of the list itself.  
+Secondly, the splitting happens on-the-fly, compared to having to create the list beforehand. This also saves us an allocation of the list itself. 
+2. **InlineSpanBasedSplitBenchmarkV2** (Starting CatCore v1.1.0)
+The previous implemenentation was the one that was shipped initially, however... after almost a year, it was noticed that the last character of messages that were send by CatCore would go missing when received internally. The root cause was found in that implementation, which led to it being done over from scratch.
+When traced back to the roots, this implementation still works roughly the same way as the previous one, however the mechanism for detecting the separator combination has been changed.    
 
 This benchmark isn't exactly parameterized and was instead, but was instead tested against a singular set a messages. This is because messages aren't grouped that much usually.  
 1. :tmi.twitch.tv 001 realeris :Welcome, GLHF!\r\n:tmi.twitch.tv 002 realeris :Your host is tmi.twitch.tv\r\n:tmi.twitch.tv 003 realeris :This server is rather new\r\n:tmi.twitch.tv 004 realeris :-\r\n:tmi.twitch.tv 375 realeris :-\r\n:tmi.twitch.tv 372 realeris :You are in a maze of twisty passages, all alike.\r\n:tmi.twitch.tv 376 realeris :>\r\n@badge-info=;badges=;color=#FF69B4;display-name=RealEris;emote-sets=0,237026,489998,300374282,303670737,477339272,592920959,610186276;user-id=405499635;user-type= :tmi.twitch.tv GLOBALUSERSTATE\r\n
@@ -286,10 +289,11 @@ AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
 - Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86  
 
 
-|                           Method |        Job |                Runtime |  RawIrcMultiMessage |     Mean |     Error |    StdDev |    StdErr |      Min |       Q1 |   Median |       Q3 |      Max |      Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
-|--------------------------------- |----------- |----------------------- |----------------- |---------:|----------:|----------:|----------:|---------:|---------:|---------:|---------:|---------:|----------:|------:|--------- |-------:|-------:|----------:|
-|    InlineSpanBasedSplitBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 | :tmi(...)TE[528] | 5.119 μs | 0.0152 μs | 0.0135 μs | 0.0036 μs | 5.089 μs | 5.115 μs | 5.118 μs | 5.128 μs | 5.139 μs | 195,360.5 |  0.78 |       No | 0.4883 |      - |         - |
-| IntermediateStringSplitBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 | :tmi(...)TE[528] | 6.578 μs | 0.0154 μs | 0.0128 μs | 0.0036 μs | 6.553 μs | 6.572 μs | 6.577 μs | 6.582 μs | 6.607 μs | 152,015.2 |  1.00 |      Yes | 1.3275 |      - |         - |
+|                           Method |                Runtime |    RawIrcMultiMessage |       Mean |    Error |   StdDev |   StdErr |        Min |         Q1 |     Median |         Q3 |        Max |        Op/s | Ratio | RatioSD | Baseline |   Gen0 |   Gen1 | Allocated | Alloc Ratio |
+|--------------------------------- |----------------------- |---------------------- |-----------:|---------:|---------:|---------:|-----------:|-----------:|-----------:|-----------:|-----------:|------------:|------:|--------:|--------- |-------:|-------:|----------:|------------:|
+|  InlineSpanBasedSplitBenchmarkV2 | Mono Unity 2019.4.28f1 | :tmi(...)TE\r\n [528] | 4,902.7 ns | 49.60 ns | 46.40 ns | 11.98 ns | 4,848.7 ns | 4,863.6 ns | 4,889.3 ns | 4,948.6 ns | 4,986.8 ns |   203,970.7 |  0.75 |    0.01 |       No | 0.4883 |      - |         - |          NA |
+|  InlineSpanBasedSplitBenchmarkV1 | Mono Unity 2019.4.28f1 | :tmi(...)TE\r\n [528] | 5,247.7 ns | 22.22 ns | 19.69 ns |  5.26 ns | 5,220.6 ns | 5,237.6 ns | 5,242.9 ns | 5,257.8 ns | 5,291.4 ns |   190,560.0 |  0.81 |    0.00 |       No | 0.4883 |      - |         - |          NA |
+| IntermediateStringSplitBenchmark | Mono Unity 2019.4.28f1 | :tmi(...)TE\r\n [528] | 6,506.0 ns | 43.93 ns | 41.09 ns | 10.61 ns | 6,448.5 ns | 6,468.9 ns | 6,506.4 ns | 6,538.9 ns | 6,574.6 ns |   153,705.0 |  1.00 |    0.00 |      Yes | 1.3199 |      - |         - |          NA |
 
 
 ## Emoji parsing
@@ -906,36 +910,42 @@ Clarification on this can be found [here.](#multi-irc-chat-message-deconstructio
 <details>
 <summary>Click to expand!</summary>
 
-BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
-AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
-- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-CIRMVA : .NET 5.0.16 (5.0.1622.16705), X64 RyuJIT  
-- Job-NVAYXH : .NET 6.0.4 (6.0.422.16404), X64 RyuJIT  
-- Job-ZSFKTD : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86  
-- Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86  
-- Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86  
+BenchmarkDotNet=v0.13.5, OS=Windows 10 (10.0.19044.2728/21H2/November2021Update)
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
+  [Host]     : .NET Framework 4.8 (4.8.4614.0), X64 RyuJIT VectorSize=256
+  Job-CIRMVA : .NET 5.0.17 (5.0.1722.21314), X64 RyuJIT AVX2
+  Job-NVAYXH : .NET 6.0.15 (6.0.1523.11507), X64 RyuJIT AVX2
+  Job-ZSFKTD : .NET Framework 4.8 (4.8.4614.0), X64 RyuJIT VectorSize=256
+  Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86 VectorSize=128
+  Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86 VectorSize=128
+  Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86 VectorSize=128
 
 
-|                           Method |        Job |                Runtime |  RawIrcMultiMessage |     Mean |     Error |    StdDev |    StdErr |      Min |       Q1 |   Median |       Q3 |      Max |      Op/s | Ratio | Baseline |  Gen 0 |  Gen 1 | Allocated |
-|--------------------------------- |----------- |----------------------- |----------------- |---------:|----------:|----------:|----------:|---------:|---------:|---------:|---------:|---------:|----------:|------:|--------- |-------:|-------:|----------:|
-|    InlineSpanBasedSplitBenchmark | Job-CIRMVA |               .NET 5.0 | :tmi(...)TE[528] | 1.583 μs | 0.0101 μs | 0.0090 μs | 0.0024 μs | 1.573 μs | 1.577 μs | 1.580 μs | 1.590 μs | 1.604 μs | 631,600.4 |  0.85 |       No | 0.2728 |      - |   2,288 B |
-| IntermediateStringSplitBenchmark | Job-CIRMVA |               .NET 5.0 | :tmi(...)TE[528] | 1.857 μs | 0.0139 μs | 0.0116 μs | 0.0032 μs | 1.843 μs | 1.849 μs | 1.858 μs | 1.864 μs | 1.883 μs | 538,443.5 |  1.00 |      Yes | 0.4501 | 0.0019 |   3,768 B |
-|                                  |            |                        |                  |          |           |           |           |          |          |          |          |          |           |       |          |        |        |           |
-|    InlineSpanBasedSplitBenchmark | Job-NVAYXH |               .NET 6.0 | :tmi(...)TE[528] | 1.388 μs | 0.0028 μs | 0.0023 μs | 0.0006 μs | 1.383 μs | 1.387 μs | 1.389 μs | 1.390 μs | 1.391 μs | 720,493.0 |  0.91 |       No | 0.2728 |      - |   2,288 B |
-| IntermediateStringSplitBenchmark | Job-NVAYXH |               .NET 6.0 | :tmi(...)TE[528] | 1.530 μs | 0.0089 μs | 0.0074 μs | 0.0021 μs | 1.514 μs | 1.526 μs | 1.528 μs | 1.536 μs | 1.540 μs | 653,798.5 |  1.00 |      Yes | 0.4501 | 0.0019 |   3,768 B |
-|                                  |            |                        |                  |          |           |           |           |          |          |          |          |          |           |       |          |        |        |           |
-|    InlineSpanBasedSplitBenchmark | Job-ZSFKTD |   .NET Framework 4.7.2 | :tmi(...)TE[528] | 2.370 μs | 0.0058 μs | 0.0051 μs | 0.0014 μs | 2.363 μs | 2.366 μs | 2.369 μs | 2.371 μs | 2.380 μs | 422,019.8 |  0.86 |       No | 0.3929 |      - |   2,503 B |
-| IntermediateStringSplitBenchmark | Job-ZSFKTD |   .NET Framework 4.7.2 | :tmi(...)TE[528] | 2.745 μs | 0.0255 μs | 0.0226 μs | 0.0060 μs | 2.715 μs | 2.728 μs | 2.744 μs | 2.757 μs | 2.791 μs | 364,323.2 |  1.00 |      Yes | 0.9727 | 0.0038 |   6,146 B |
-|                                  |            |                        |                  |          |           |           |           |          |          |          |          |          |           |       |          |        |        |           |
-|    InlineSpanBasedSplitBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 | :tmi(...)TE[528] | 5.119 μs | 0.0152 μs | 0.0135 μs | 0.0036 μs | 5.089 μs | 5.115 μs | 5.118 μs | 5.128 μs | 5.139 μs | 195,360.5 |  0.78 |       No | 0.4883 |      - |         - |
-| IntermediateStringSplitBenchmark | Job-XTWDPN | Mono Unity 2019.4.28f1 | :tmi(...)TE[528] | 6.578 μs | 0.0154 μs | 0.0128 μs | 0.0036 μs | 6.553 μs | 6.572 μs | 6.577 μs | 6.582 μs | 6.607 μs | 152,015.2 |  1.00 |      Yes | 1.3275 |      - |         - |
-|                                  |            |                        |                  |          |           |           |           |          |          |          |          |          |           |       |          |        |        |           |
-|    InlineSpanBasedSplitBenchmark | Job-UGEEKR |  Mono Unity 2021.2.0b4 | :tmi(...)TE[528] | 3.775 μs | 0.0056 μs | 0.0049 μs | 0.0013 μs | 3.766 μs | 3.772 μs | 3.776 μs | 3.778 μs | 3.785 μs | 264,883.6 |  0.91 |       No | 0.4349 |      - |         - |
-| IntermediateStringSplitBenchmark | Job-UGEEKR |  Mono Unity 2021.2.0b4 | :tmi(...)TE[528] | 4.157 μs | 0.0066 μs | 0.0055 μs | 0.0015 μs | 4.149 μs | 4.152 μs | 4.159 μs | 4.161 μs | 4.166 μs | 240,532.2 |  1.00 |      Yes | 0.7553 |      - |         - |
-|                                  |            |                        |                  |          |           |           |           |          |          |          |          |          |           |       |          |        |        |           |
-|    InlineSpanBasedSplitBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 | :tmi(...)TE[528] | 3.877 μs | 0.0164 μs | 0.0146 μs | 0.0039 μs | 3.861 μs | 3.870 μs | 3.872 μs | 3.880 μs | 3.913 μs | 257,911.8 |  0.94 |       No | 0.4349 |      - |         - |
-| IntermediateStringSplitBenchmark | Job-LJOXDK | Mono Unity 2022.1.0a12 | :tmi(...)TE[528] | 4.110 μs | 0.0086 μs | 0.0071 μs | 0.0020 μs | 4.098 μs | 4.108 μs | 4.112 μs | 4.115 μs | 4.120 μs | 243,297.0 |  1.00 |      Yes | 0.7553 |      - |         - |
+|                           Method |                Runtime |    RawIrcMultiMessage |       Mean |    Error |   StdDev |   StdErr |        Min |         Q1 |     Median |         Q3 |        Max |        Op/s | Ratio | RatioSD | Baseline |   Gen0 |   Gen1 | Allocated | Alloc Ratio |
+|--------------------------------- |----------------------- |---------------------- |-----------:|---------:|---------:|---------:|-----------:|-----------:|-----------:|-----------:|-----------:|------------:|------:|--------:|--------- |-------:|-------:|----------:|------------:|
+|  InlineSpanBasedSplitBenchmarkV2 |               .NET 5.0 | :tmi(...)TE\r\n [528] | 1,120.9 ns |  5.01 ns |  4.44 ns |  1.19 ns | 1,112.9 ns | 1,118.7 ns | 1,121.0 ns | 1,123.9 ns | 1,130.3 ns |   892,119.5 |  0.67 |    0.01 |       No | 0.2728 |      - |    2288 B |        0.61 |
+|  InlineSpanBasedSplitBenchmarkV1 |               .NET 5.0 | :tmi(...)TE\r\n [528] | 1,494.3 ns |  7.82 ns |  7.32 ns |  1.89 ns | 1,484.5 ns | 1,489.1 ns | 1,492.9 ns | 1,498.1 ns | 1,508.0 ns |   669,228.1 |  0.89 |    0.01 |       No | 0.2728 |      - |    2288 B |        0.61 |
+| IntermediateStringSplitBenchmark |               .NET 5.0 | :tmi(...)TE\r\n [528] | 1,679.7 ns | 16.54 ns | 15.47 ns |  3.99 ns | 1,653.4 ns | 1,667.0 ns | 1,679.7 ns | 1,688.8 ns | 1,712.9 ns |   595,345.6 |  1.00 |    0.00 |      Yes | 0.4501 | 0.0019 |    3768 B |        1.00 |
+|                                  |                        |                       |            |          |          |          |            |            |            |            |            |             |       |         |          |        |        |           |             |
+|  InlineSpanBasedSplitBenchmarkV2 |               .NET 6.0 | :tmi(...)TE\r\n [528] |   999.6 ns |  7.79 ns |  7.29 ns |  1.88 ns |   989.3 ns |   994.2 ns |   998.3 ns | 1,003.5 ns | 1,015.2 ns | 1,000,445.0 |  0.77 |    0.01 |       No | 0.2728 |      - |    2288 B |        0.61 |
+|  InlineSpanBasedSplitBenchmarkV1 |               .NET 6.0 | :tmi(...)TE\r\n [528] | 1,241.7 ns |  5.01 ns |  4.44 ns |  1.19 ns | 1,234.5 ns | 1,237.9 ns | 1,242.0 ns | 1,244.7 ns | 1,249.1 ns |   805,370.5 |  0.96 |    0.01 |       No | 0.2728 |      - |    2288 B |        0.61 |
+| IntermediateStringSplitBenchmark |               .NET 6.0 | :tmi(...)TE\r\n [528] | 1,300.0 ns |  9.29 ns |  8.69 ns |  2.24 ns | 1,292.7 ns | 1,294.3 ns | 1,294.8 ns | 1,303.1 ns | 1,316.3 ns |   769,255.9 |  1.00 |    0.00 |      Yes | 0.4501 | 0.0019 |    3768 B |        1.00 |
+|                                  |                        |                       |            |          |          |          |            |            |            |            |            |             |       |         |          |        |        |           |             |
+|  InlineSpanBasedSplitBenchmarkV2 |   .NET Framework 4.7.2 | :tmi(...)TE\r\n [528] | 1,763.9 ns |  7.73 ns |  7.23 ns |  1.87 ns | 1,749.8 ns | 1,759.0 ns | 1,762.2 ns | 1,769.6 ns | 1,777.5 ns |   566,932.8 |  0.73 |    0.01 |       No | 0.3967 |      - |    2503 B |        0.41 |
+|  InlineSpanBasedSplitBenchmarkV1 |   .NET Framework 4.7.2 | :tmi(...)TE\r\n [528] | 2,023.2 ns | 36.57 ns | 32.41 ns |  8.66 ns | 1,969.0 ns | 2,007.8 ns | 2,031.2 ns | 2,047.8 ns | 2,071.0 ns |   494,260.2 |  0.84 |    0.02 |       No | 0.3967 |      - |    2503 B |        0.41 |
+| IntermediateStringSplitBenchmark |   .NET Framework 4.7.2 | :tmi(...)TE\r\n [528] | 2,421.7 ns | 15.21 ns | 13.48 ns |  3.60 ns | 2,401.7 ns | 2,409.8 ns | 2,420.6 ns | 2,432.8 ns | 2,443.4 ns |   412,940.6 |  1.00 |    0.00 |      Yes | 0.9766 | 0.0076 |    6146 B |        1.00 |
+|                                  |                        |                       |            |          |          |          |            |            |            |            |            |             |       |         |          |        |        |           |             |
+|  InlineSpanBasedSplitBenchmarkV2 | Mono Unity 2019.4.28f1 | :tmi(...)TE\r\n [528] | 4,902.7 ns | 49.60 ns | 46.40 ns | 11.98 ns | 4,848.7 ns | 4,863.6 ns | 4,889.3 ns | 4,948.6 ns | 4,986.8 ns |   203,970.7 |  0.75 |    0.01 |       No | 0.4883 |      - |         - |          NA |
+|  InlineSpanBasedSplitBenchmarkV1 | Mono Unity 2019.4.28f1 | :tmi(...)TE\r\n [528] | 5,247.7 ns | 22.22 ns | 19.69 ns |  5.26 ns | 5,220.6 ns | 5,237.6 ns | 5,242.9 ns | 5,257.8 ns | 5,291.4 ns |   190,560.0 |  0.81 |    0.00 |       No | 0.4883 |      - |         - |          NA |
+| IntermediateStringSplitBenchmark | Mono Unity 2019.4.28f1 | :tmi(...)TE\r\n [528] | 6,506.0 ns | 43.93 ns | 41.09 ns | 10.61 ns | 6,448.5 ns | 6,468.9 ns | 6,506.4 ns | 6,538.9 ns | 6,574.6 ns |   153,705.0 |  1.00 |    0.00 |      Yes | 1.3199 |      - |         - |          NA |
+|                                  |                        |                       |            |          |          |          |            |            |            |            |            |             |       |         |          |        |        |           |             |
+|  InlineSpanBasedSplitBenchmarkV2 |  Mono Unity 2021.2.0b4 | :tmi(...)TE\r\n [528] | 3,558.4 ns | 11.81 ns | 11.05 ns |  2.85 ns | 3,543.8 ns | 3,551.5 ns | 3,555.6 ns | 3,564.9 ns | 3,583.1 ns |   281,024.9 |  0.81 |    0.01 |       No | 0.4349 |      - |         - |          NA |
+|  InlineSpanBasedSplitBenchmarkV1 |  Mono Unity 2021.2.0b4 | :tmi(...)TE\r\n [528] | 4,050.1 ns | 20.90 ns | 17.45 ns |  4.84 ns | 4,011.0 ns | 4,041.2 ns | 4,052.1 ns | 4,057.6 ns | 4,077.5 ns |   246,905.8 |  0.92 |    0.01 |       No | 0.4349 |      - |         - |          NA |
+| IntermediateStringSplitBenchmark |  Mono Unity 2021.2.0b4 | :tmi(...)TE\r\n [528] | 4,384.7 ns | 32.67 ns | 30.56 ns |  7.89 ns | 4,342.2 ns | 4,364.6 ns | 4,376.4 ns | 4,402.1 ns | 4,447.8 ns |   228,067.2 |  1.00 |    0.00 |      Yes | 0.7553 |      - |         - |          NA |
+|                                  |                        |                       |            |          |          |          |            |            |            |            |            |             |       |         |          |        |        |           |             |
+|  InlineSpanBasedSplitBenchmarkV2 | Mono Unity 2022.1.0a12 | :tmi(...)TE\r\n [528] | 3,589.7 ns | 14.01 ns | 12.42 ns |  3.32 ns | 3,575.2 ns | 3,578.8 ns | 3,590.4 ns | 3,594.4 ns | 3,618.7 ns |   278,573.1 |  0.82 |    0.00 |       No | 0.4349 |      - |         - |          NA |
+|  InlineSpanBasedSplitBenchmarkV1 | Mono Unity 2022.1.0a12 | :tmi(...)TE\r\n [528] | 3,963.7 ns | 23.14 ns | 21.65 ns |  5.59 ns | 3,937.3 ns | 3,949.5 ns | 3,954.9 ns | 3,981.8 ns | 4,006.9 ns |   252,289.2 |  0.90 |    0.01 |       No | 0.4349 |      - |         - |          NA |
+| IntermediateStringSplitBenchmark | Mono Unity 2022.1.0a12 | :tmi(...)TE\r\n [528] | 4,400.6 ns | 19.63 ns | 18.36 ns |  4.74 ns | 4,370.9 ns | 4,392.2 ns | 4,398.1 ns | 4,410.8 ns | 4,436.2 ns |   227,242.2 |  1.00 |    0.00 |      Yes | 0.7553 |      - |         - |          NA |
 </details>
 
 
