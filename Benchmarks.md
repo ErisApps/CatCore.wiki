@@ -283,10 +283,10 @@ The benchmark results are reproducible by executing the following benchmark: [Tw
 
 ***
 
-BenchmarkDotNet=v0.13.1, OS=Windows 10.0.19044.1645 (21H2)  
+BenchmarkDotNet=v0.13.5, OS=Windows 10 (10.0.19044.2728/21H2/November2021Update)  
 AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
-- [Host]     : .NET Framework 4.8 (4.8.4470.0), X64 RyuJIT  
-- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86  
+- [Host]     : .NET Framework 4.8 (4.8.4614.0), X64 RyuJIT VectorSize=256  
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86 VectorSize=128  
 
 
 |                           Method |                Runtime |    RawIrcMultiMessage |       Mean |    Error |   StdDev |   StdErr |        Min |         Q1 |     Median |         Q3 |        Max |        Op/s | Ratio | RatioSD | Baseline |   Gen0 |   Gen1 | Allocated | Alloc Ratio |
@@ -910,15 +910,15 @@ Clarification on this can be found [here.](#multi-irc-chat-message-deconstructio
 <details>
 <summary>Click to expand!</summary>
 
-BenchmarkDotNet=v0.13.5, OS=Windows 10 (10.0.19044.2728/21H2/November2021Update)
-AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores
-  [Host]     : .NET Framework 4.8 (4.8.4614.0), X64 RyuJIT VectorSize=256
-  Job-CIRMVA : .NET 5.0.17 (5.0.1722.21314), X64 RyuJIT AVX2
-  Job-NVAYXH : .NET 6.0.15 (6.0.1523.11507), X64 RyuJIT AVX2
-  Job-ZSFKTD : .NET Framework 4.8 (4.8.4614.0), X64 RyuJIT VectorSize=256
-  Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86 VectorSize=128
-  Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86 VectorSize=128
-  Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86 VectorSize=128
+BenchmarkDotNet=v0.13.5, OS=Windows 10 (10.0.19044.2728/21H2/November2021Update)  
+AMD Ryzen 9 3900X, 1 CPU, 24 logical and 12 physical cores  
+- [Host]     : .NET Framework 4.8 (4.8.4614.0), X64 RyuJIT VectorSize=256  
+- Job-CIRMVA : .NET 5.0.17 (5.0.1722.21314), X64 RyuJIT AVX2  
+- Job-NVAYXH : .NET 6.0.15 (6.0.1523.11507), X64 RyuJIT AVX2  
+- Job-ZSFKTD : .NET Framework 4.8 (4.8.4614.0), X64 RyuJIT VectorSize=256  
+- Job-XTWDPN : Mono 5.11.0 (Visual Studio), X86 VectorSize=128  
+- Job-UGEEKR : Mono 6.13.0 (Visual Studio), X86 VectorSize=128  
+- Job-LJOXDK : Mono 6.13.0 (Visual Studio), X86 VectorSize=128  
 
 
 |                           Method |                Runtime |    RawIrcMultiMessage |       Mean |    Error |   StdDev |   StdErr |        Min |         Q1 |     Median |         Q3 |        Max |        Op/s | Ratio | RatioSD | Baseline |   Gen0 |   Gen1 | Allocated | Alloc Ratio |
